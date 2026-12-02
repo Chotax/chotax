@@ -1,42 +1,16 @@
-# CHOTAX
+# React + Vite
 
-### Software Engineer | Technology Enthusiast | Innovator
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-Welcome to my GitHub profile!
+Currently, two official plugins are available:
 
-I'm **CHOTAX**, a software developer focused on mastering software engineering and building practical, scalable, and impactful technology solutions.
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
 
-I enjoy turning ideas into functional products, solving technical problems, and continuously exploring new possibilities in technology.
+## React Compiler
 
-## Technical Skills
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
 
-- **Frontend:** HTML, CSS, JavaScript, React
-- **Database:** SQL
-- **Programming:** Python (currently developing my expertise)
-- **Tools:** Git, GitHub, VS Code
+## Expanding the ESLint configuration
 
-## Areas of Interest
-
-- Software Engineering
-- Full-Stack Web Development
-- Artificial Intelligence
-- Cybersecurity
-- Software Architecture
-- Automation and Innovation
-
-## Current Mission
-
-To become an exceptional software engineer by mastering engineering fundamentals, developing production-quality applications, and solving real-world problems through technology.
-
-## Projects
-
-I'm continuously building and improving projects that demonstrate my engineering skills and creativity.
-
-## Connect With Me
-
-- **GitHub:** https://github.com/chotax
-- **Email:** techlegend4life@gmail.com
-
----
-
-**CHOTAX — Dream. Build. Explore.**
+If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
