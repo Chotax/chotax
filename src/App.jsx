@@ -61,8 +61,13 @@ function App() {
     <main>
       <header className="navbar">
         <a href="#home" className="brand" onClick={closeMenu}>
-          <span className="brand-symbol">C<span>T</span></span>
-          <span>CHOTAX<span className="brand-dot">.</span></span>
+          <img
+            src="/brand/chotax-logo.webp"
+            alt="CHOTAX — Chinecherem's Horizon of Technology and Advanced eXploration"
+            className="brand-logo"
+            width="320"
+            height="256"
+          />
         </a>
 
         <button
@@ -129,7 +134,7 @@ function App() {
 
           <div className="hero-socials">
             <a href="https://github.com/chotax" target="_blank" rel="noreferrer">
-              <code2 size={19} /> GitHub
+              <Code2 size={19} /> GitHub
             </a>
             <a href="mailto:techlegend4life@gmail.com">
               <Mail size={19} /> Email
@@ -137,20 +142,16 @@ function App() {
           </div>
         </div>
 
-        <div className="hero-visual" aria-label="CHOTAX brand emblem">
-          <div className="orbit orbit-one" />
-          <div className="orbit orbit-two" />
-          <div className="emblem-glow" />
-          <div className="hero-emblem">
-            <span className="emblem-c">C</span>
-            <span className="emblem-t">T</span>
-            <span className="emblem-star">✦</span>
-          </div>
-          <div className="hero-crown">♛</div>
-          <div className="visual-caption">
-            <span>CHOTAX</span>
-            <span>TECHNOLOGY & EXPLORATION</span>
-          </div>
+        <div className="hero-visual">
+          <div className="hero-logo-glow" aria-hidden="true" />
+          <img
+            src="/brand/chotax-logo.webp"
+            alt="CHOTAX official emblem featuring its crowned CT symbol and dragon"
+            className="hero-brand-art"
+            width="1152"
+            height="922"
+            fetchPriority="high"
+          />
           <div className="floating-label label-top">
             <Sparkles size={15} /> INNOVATION
           </div>
@@ -275,14 +276,20 @@ function App() {
       </section>
 
       <footer className="footer section-container">
-        <a href="#home" className="brand">
-          <span className="brand-symbol">C<span>T</span></span>
-          <span>CHOTAX<span className="brand-dot">.</span></span>
+        <a href="#home" className="brand" aria-label="CHOTAX home">
+          <img
+            src="/brand/chotax-logo.webp"
+            alt="CHOTAX"
+            className="brand-logo footer-brand-logo"
+            width="320"
+            height="256"
+            loading="lazy"
+          />
         </a>
         <p>Dream. Build. Explore.</p>
         <div className="footer-links">
           <a href="https://github.com/chotax" target="_blank" rel="noreferrer">
-            <code2 size={18} />
+            <Code2 size={18} />
           </a>
           <a href="mailto:techlegend4life@gmail.com">
             <Mail size={18} />

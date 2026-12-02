@@ -48,31 +48,19 @@ button {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  font-size: 19px;
-  font-weight: 850;
-  letter-spacing: 2px;
+  text-decoration: none;
 }
 
-.brand-symbol {
-  width: 39px;
-  height: 39px;
-  border: 1px solid rgba(22, 139, 255, 0.65);
-  display: grid;
-  place-items: center;
-  border-radius: 10px;
-  font-size: 20px;
-  color: white;
-  background: linear-gradient(140deg, #142a48, #111222);
-  box-shadow: 0 0 22px rgba(22, 139, 255, 0.13);
+.brand-logo {
+  display: block;
+  width: 108px;
+  height: 78px;
+  object-fit: contain;
 }
 
-.brand-symbol span {
-  color: var(--blue);
-}
-
-.brand-dot {
-  color: var(--blue);
+.footer-brand-logo {
+  width: 112px;
+  height: 82px;
 }
 
 .nav-links {
@@ -240,8 +228,7 @@ button {
 
 .hero-visual {
   width: 100%;
-  max-width: 430px;
-  aspect-ratio: 1;
+  max-width: 500px;
   position: relative;
   justify-self: center;
   display: grid;
@@ -249,106 +236,24 @@ button {
   isolation: isolate;
 }
 
-.emblem-glow {
+.hero-logo-glow {
   position: absolute;
-  width: 65%;
-  height: 65%;
+  inset: 18%;
+  z-index: -1;
   border-radius: 50%;
   background: #0d5edb;
   filter: blur(95px);
-  opacity: 0.28;
+  opacity: 0.3;
 }
 
-.orbit {
-  position: absolute;
-  border: 1px solid rgba(22, 139, 255, 0.45);
-  border-radius: 50%;
-  transform: rotate(-30deg);
-}
-
-.orbit-one {
-  width: 90%;
-  height: 42%;
-  box-shadow: 0 0 20px rgba(22, 139, 255, 0.12);
-}
-
-.orbit-two {
-  width: 70%;
-  height: 90%;
-  border-color: rgba(145, 60, 255, 0.3);
-  transform: rotate(40deg);
-}
-
-.hero-emblem {
-  width: 210px;
-  height: 210px;
-  position: relative;
-  display: grid;
-  place-items: center;
-  border: 2px solid rgba(180, 205, 255, 0.6);
-  border-radius: 50%;
-  background: radial-gradient(circle, #1b2944 0%, #0c1120 65%);
-  box-shadow:
-    0 0 35px rgba(22, 139, 255, 0.22),
-    inset 0 0 35px rgba(22, 139, 255, 0.14);
-}
-
-.emblem-c {
-  position: absolute;
-  font-size: 155px;
-  font-weight: 800;
-  line-height: 1;
-  color: #dce7fa;
-  left: 24px;
-  top: 8px;
-}
-
-.emblem-t {
-  position: absolute;
-  font-size: 125px;
-  font-weight: 900;
-  color: #168bff;
-  right: 28px;
-  top: 44px;
-  text-shadow: 0 0 24px #168bff;
-}
-
-.emblem-star {
-  position: absolute;
-  color: white;
-  font-size: 27px;
-  z-index: 2;
-  text-shadow: 0 0 15px white;
-}
-
-.hero-crown {
-  position: absolute;
-  top: 7%;
-  z-index: 3;
-  color: var(--gold);
-  font-size: 65px;
-  filter: drop-shadow(0 0 15px rgba(216, 168, 62, 0.45));
-}
-
-.visual-caption {
-  position: absolute;
-  bottom: 10%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-}
-
-.visual-caption span:first-child {
-  font-size: 20px;
-  font-weight: 850;
-  letter-spacing: 7px;
-}
-
-.visual-caption span:last-child {
-  font-size: 8px;
-  letter-spacing: 2px;
-  color: var(--muted);
+.hero-brand-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 510px;
+  object-fit: contain;
+  border-radius: 14px;
+  filter: drop-shadow(0 20px 55px rgba(22, 139, 255, 0.16));
 }
 
 .floating-label {
@@ -360,19 +265,20 @@ button {
   font-size: 9px;
   letter-spacing: 1px;
   padding: 10px 12px;
-  background: rgba(16, 21, 34, 0.9);
+  background: rgba(16, 21, 34, 0.94);
   border: 1px solid var(--border);
   border-radius: 7px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
 }
 
 .label-top {
-  right: 0;
-  top: 27%;
+  right: -3%;
+  top: 12%;
 }
 
 .label-bottom {
-  left: -4%;
-  bottom: 27%;
+  left: -3%;
+  bottom: 12%;
 }
 
 .scroll-indicator {
@@ -658,8 +564,12 @@ button {
   }
 
   .hero-visual {
-    max-width: 390px;
+    max-width: 500px;
     margin-top: 30px;
+  }
+
+  .hero-brand-art {
+    max-height: none;
   }
 
   .about-grid {
@@ -739,27 +649,17 @@ button {
   }
 
   .hero-visual {
-    max-width: 340px;
+    max-width: 100%;
   }
 
-  .hero-emblem {
-    width: 175px;
-    height: 175px;
+  .brand-logo {
+    width: 92px;
+    height: 68px;
   }
 
-  .emblem-c {
-    font-size: 125px;
-    left: 20px;
-  }
-
-  .emblem-t {
-    font-size: 100px;
-    right: 22px;
-    top: 38px;
-  }
-
-  .hero-crown {
-    font-size: 55px;
+  .footer-brand-logo {
+    width: 100px;
+    height: 74px;
   }
 
   .floating-label {
