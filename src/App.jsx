@@ -1,18 +1,25 @@
-import {
-  ArrowDown,
-  ArrowUpRight,
-  Code2,
-  Globe,
-  Layers3,
-  Mail,
-  Menu,
-  Sparkles,
-  Terminal,
-  X,
-  BrainCircuit,
-} from "lucide-react";
+import { BrainCircuit } from "lucide-react";
 import { useState } from "react";
 import "./App.css";
+
+/** Reusable icons loaded from the public SVG sprite. */
+function SpriteIcon({ name, size = 18, className, title }) {
+  return (
+    <svg
+      className={className}
+      width={size}
+      height={size}
+      viewBox={name === "chotax-mark" ? "0 0 64 64" : "0 0 24 24"}
+      role={title ? "img" : undefined}
+      aria-label={title}
+      aria-hidden={title ? undefined : "true"}
+      focusable="false"
+    >
+      {title ? <title>{title}</title> : null}
+      <use href={`/icons.svg#${name}`} />
+    </svg>
+  );
+}
 
 const projects = [
   {
@@ -45,11 +52,11 @@ const projects = [
 ];
 
 const skills = [
-  { name: "HTML & CSS", level: "Frontend", icon: Code2 },
-  { name: "JavaScript", level: "Programming", icon: Terminal },
-  { name: "React", level: "Frontend", icon: Layers3 },
+  { name: "HTML & CSS", level: "Frontend", icon: "code" },
+  { name: "JavaScript", level: "Programming", icon: "terminal" },
+  { name: "React", level: "Frontend", icon: "layers" },
   { name: "Python", level: "Programming", icon: BrainCircuit },
-  { name: "SQL", level: "Databases", icon: Globe },
+  { name: "SQL", level: "Databases", icon: "globe" },
 ];
 
 function App() {
@@ -76,7 +83,7 @@ function App() {
           aria-label="Toggle navigation"
           aria-expanded={menuOpen}
         >
-          {menuOpen ? <X /> : <Menu />}
+          {menuOpen ? <SpriteIcon name="close" size={22} /> : <SpriteIcon name="menu" size={22} />}
         </button>
 
         <nav className={menuOpen ? "nav-links open" : "nav-links"}>
@@ -95,7 +102,7 @@ function App() {
             rel="noreferrer"
             className="nav-github"
           >
-            GitHub <ArrowUpRight size={15} />
+            GitHub <SpriteIcon name="arrow-up-right" size={15} />
           </a>
         </nav>
       </header>
@@ -125,7 +132,7 @@ function App() {
 
           <div className="hero-actions">
             <a href="#projects" className="button-primary">
-              Explore my work <ArrowUpRight size={18} />
+              Explore my work <SpriteIcon name="arrow-up-right" size={18} />
             </a>
             <a href="#contact" className="button-secondary">
               Let's connect
@@ -134,10 +141,10 @@ function App() {
 
           <div className="hero-socials">
             <a href="https://github.com/chotax" target="_blank" rel="noreferrer">
-              <Code2 size={19} /> GitHub
+              <SpriteIcon name="github" size={19} /> GitHub
             </a>
             <a href="mailto:techlegend4life@gmail.com">
-              <Mail size={19} /> Email
+              <SpriteIcon name="mail" size={19} /> Email
             </a>
           </div>
         </div>
@@ -153,15 +160,15 @@ function App() {
             fetchPriority="high"
           />
           <div className="floating-label label-top">
-            <Sparkles size={15} /> INNOVATION
+            <SpriteIcon name="sparkles" size={15} /> INNOVATION
           </div>
           <div className="floating-label label-bottom">
-            <Code2 size={15} /> ENGINEERING
+            <SpriteIcon name="code" size={15} /> ENGINEERING
           </div>
         </div>
 
         <a className="scroll-indicator" href="#about">
-          <ArrowDown size={16} /> SCROLL TO EXPLORE
+          <SpriteIcon name="arrow-down" size={16} /> SCROLL TO EXPLORE
         </a>
       </section>
 
@@ -191,7 +198,7 @@ function App() {
               and exploration beyond conventional limits.
             </p>
             <a href="#contact" className="text-link">
-              Get in touch <ArrowUpRight size={17} />
+              Get in touch <SpriteIcon name="arrow-up-right" size={17} />
             </a>
           </div>
         </div>
@@ -208,15 +215,21 @@ function App() {
 
         <div className="skills-grid">
           {skills.map((skill) => {
-            const Icon = skill.icon;
+            const SkillIcon = skill.icon;
             return (
               <article className="skill-card" key={skill.name}>
-                <div className="skill-icon"><Icon size={23} /></div>
+                <div className="skill-icon">
+                  {typeof SkillIcon === "string" ? (
+                    <SpriteIcon name={SkillIcon} size={23} />
+                  ) : (
+                    <SkillIcon size={23} aria-hidden="true" />
+                  )}
+                </div>
                 <div>
                   <h3>{skill.name}</h3>
                   <p>{skill.level}</p>
                 </div>
-                <ArrowUpRight className="skill-arrow" size={18} />
+                <SpriteIcon name="arrow-up-right" className="skill-arrow" size={18} />
               </article>
             );
           })}
@@ -238,7 +251,7 @@ function App() {
             rel="noreferrer"
             className="text-link"
           >
-            All repositories <ArrowUpRight size={17} />
+            All repositories <SpriteIcon name="arrow-up-right" size={17} />
           </a>
         </div>
 
@@ -247,7 +260,7 @@ function App() {
             <article className="project-card" key={project.number}>
               <div className="project-top">
                 <span>{project.number} / PROJECT</span>
-                <ArrowUpRight size={19} />
+                <SpriteIcon name="arrow-up-right" size={19} />
               </div>
               <span className="project-status">{project.status}</span>
               <p className="project-category">{project.category}</p>
@@ -270,7 +283,7 @@ function App() {
             building something meaningful? Let's start a conversation.
           </p>
           <a href="mailto:techlegend4life@gmail.com" className="button-primary">
-            Contact CHOTAX <Mail size={18} />
+            Contact CHOTAX <SpriteIcon name="mail" size={18} />
           </a>
         </div>
       </section>
@@ -289,10 +302,10 @@ function App() {
         <p>Dream. Build. Explore.</p>
         <div className="footer-links">
           <a href="https://github.com/chotax" target="_blank" rel="noreferrer">
-            <Code2 size={18} />
+            <SpriteIcon name="github" size={18} />
           </a>
           <a href="mailto:techlegend4life@gmail.com">
-            <Mail size={18} />
+            <SpriteIcon name="mail" size={18} />
           </a>
         </div>
         <span className="copyright">© {new Date().getFullYear()} CHOTAX. All rights reserved.</span>
