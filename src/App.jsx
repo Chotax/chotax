@@ -87,7 +87,7 @@ function App() {
         </button>
 
         <nav className={menuOpen ? "nav-links open" : "nav-links"}>
-          {["About", "Skills", "Projects", "Contact"].map((item) => (
+          {["About", "Experience", "Skills", "Projects", "Contact"].map((item) => (
             <a
               key={item}
               href={`#${item.toLowerCase()}`}
@@ -204,9 +204,68 @@ function App() {
         </div>
       </section>
 
+<section className="experience section-container" id="experience">
+  <div className="section-heading">
+    <p className="eyebrow">02 / PROFESSIONAL EXPERIENCE</p>
+    <h2>Building through experience.</h2>
+    <p className="section-subtitle">
+      Practical experience in business management and software development.
+    </p>
+  </div>
+
+  <div className="experience-list">
+    <article className="experience-card">
+      <div className="experience-meta">
+        <span>May 2026 — Present</span>
+        <span className="experience-current">Current</span>
+      </div>
+      <div>
+        <h3>Core Developer</h3>
+        <p className="experience-company">Dramaxhub Enterprise</p>
+        <p>
+          Developing the Dramaxhub digital ecosystem, including
+          entertainment, studio and academy platforms. Responsible
+          for UI/UX design, frontend and backend development, and
+          building solutions designed for independent operation.
+        </p>
+      </div>
+    </article>
+
+    <article className="experience-card">
+      <div className="experience-meta">
+        <span>June 2023 — June 2026</span>
+      </div>
+      <div>
+        <h3>Manager</h3>
+        <p className="experience-company">Okenwa Exclusive Ventures</p>
+        <p>
+          Three years of business management experience, developing
+          practical skills in operations, responsibility and
+          organizational coordination.
+        </p>
+      </div>
+    </article>
+
+    <article className="experience-card">
+      <div className="experience-meta">
+        <span>2026</span>
+      </div>
+      <div>
+        <h3>Freelance Developer</h3>
+        <p className="experience-company">Independent Projects</p>
+        <p>
+          Delivering freelance development work and applying
+          technical skills to practical client requirements.
+        </p>
+      </div>
+    </article>
+  </div>
+</section>
+
+
       <section className="skills section-container" id="skills">
         <div className="section-heading">
-          <p className="eyebrow">02 / CAPABILITIES</p>
+          <p className="eyebrow">04 / CAPABILITIES</p>
           <h2>My technical toolkit.</h2>
           <p className="section-subtitle">
             Technologies I work with and continue developing my expertise in.
