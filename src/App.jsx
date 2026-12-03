@@ -265,7 +265,7 @@ function App() {
 
       <section className="skills section-container" id="skills">
         <div className="section-heading">
-          <p className="eyebrow">04 / CAPABILITIES</p>
+          <p className="eyebrow">03 / CAPABILITIES</p>
           <h2>My technical toolkit.</h2>
           <p className="section-subtitle">
             Technologies I work with and continue developing my expertise in.
@@ -298,7 +298,7 @@ function App() {
       <section className="projects section-container" id="projects">
         <div className="section-heading project-heading">
           <div>
-            <p className="eyebrow">03 / SELECTED WORK</p>
+            <p className="eyebrow">04 / SELECTED WORK</p>
             <h2>Ideas into reality.</h2>
             <p className="section-subtitle">
               A selection of projects and engineering work.
@@ -335,7 +335,7 @@ function App() {
 
       <section className="contact section-container" id="contact">
         <div className="contact-panel">
-          <p className="eyebrow">04 / LET'S CONNECT</p>
+          <p className="eyebrow">05 / LET'S CONNECT</p>
           <h2>Have an idea?<br /><span>Let's build it.</span></h2>
           <p>
             Interested in collaboration, engineering opportunities or
