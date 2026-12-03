@@ -1,5 +1,6 @@
 import { BrainCircuit } from "lucide-react";
 import { useState } from "react";
+import DramaxhubCaseStudy from "./DramaxhubCaseStudy";
 import "./App.css";
 
 /** Reusable icons loaded from the public SVG sprite. */
@@ -30,8 +31,8 @@ const projects = [
       "A digital entertainment ecosystem involving web experiences, streaming functionality and connected platforms.",
     tags: ["React", "JavaScript", "Backend", "UI/UX"],
     status: "Featured project",
-    url: "https://dramaxhub.com/",
-    linkLabel: "Visit live project",
+    url: "/projects/dramaxhub",
+    linkLabel: "View case study",
     gallery: [
       { src: "/projects/dramaxhub-ecosystem-desktop.webp", alt: "DramaxHub Enterprise ecosystem homepage on desktop", label: "Enterprise ecosystem" },
       { src: "/projects/dramaxhub-entertainment-desktop.webp", alt: "DramaxHub Entertainment streaming homepage on desktop", label: "Entertainment homepage" },
@@ -74,6 +75,10 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const closeMenu = () => setMenuOpen(false);
+
+  if (window.location.pathname.replace(/\/$/, "") === "/projects/dramaxhub") {
+    return <DramaxhubCaseStudy />;
+  }
 
   return (
     <main>
