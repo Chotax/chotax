@@ -125,7 +125,8 @@ function App() {
           </h1>
 
           <p className="hero-description">
-            I'm <strong>CHOTAX</strong> — a software developer focused on
+            I'm <strong>Samuel David Okenwa</strong>, professionally known as
+            <strong> CHOTAX</strong> — a software developer focused on
             engineering meaningful digital experiences, solving problems
             and exploring what's possible with technology.
           </p>
@@ -367,7 +368,7 @@ function App() {
             <SpriteIcon name="mail" size={18} />
           </a>
         </div>
-        <span className="copyright">© {new Date().getFullYear()} CHOTAX. All rights reserved.</span>
+        <span className="copyright">© {new Date().getFullYear()} Samuel David Okenwa · CHOTAX. All rights reserved.</span>
       </footer>
     </main>
   );
