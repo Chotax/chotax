@@ -1,4 +1,32 @@
+import { useEffect } from "react";
 import "./DramaxhubCaseStudy.css";
+
+const SITE_URL = "https://chotax.techlegend4life.workers.dev";
+const PAGE_URL = `${SITE_URL}/projects/dramaxhub`;
+const PAGE_TITLE = "DramaxHub Case Study | Samuel David Okenwa (CHOTAX)";
+const PAGE_DESCRIPTION =
+  "Explore how Samuel David Okenwa (CHOTAX) contributes to DramaxHub Enterprise, a connected digital entertainment ecosystem spanning entertainment, creative production and education.";
+const SOCIAL_IMAGE = `${SITE_URL}/projects/dramaxhub-ecosystem-desktop.webp`;
+
+function setMeta(attribute, key, content) {
+  let element = document.head.querySelector(`meta[${attribute}="${key}"]`);
+  if (!element) {
+    element = document.createElement("meta");
+    element.setAttribute(attribute, key);
+    document.head.appendChild(element);
+  }
+  element.setAttribute("content", content);
+}
+
+function setCanonical(href) {
+  let element = document.head.querySelector('link[rel="canonical"]');
+  if (!element) {
+    element = document.createElement("link");
+    element.setAttribute("rel", "canonical");
+    document.head.appendChild(element);
+  }
+  element.setAttribute("href", href);
+}
 
 const screenshots = [
   { src: "/projects/dramaxhub-ecosystem-desktop.webp", title: "Enterprise ecosystem", description: "The main DramaxHub ecosystem experience." },
@@ -11,6 +39,51 @@ const screenshots = [
 ];
 
 export default function DramaxhubCaseStudy() {
+  useEffect(() => {
+    document.title = PAGE_TITLE;
+    setMeta("name", "description", PAGE_DESCRIPTION);
+    setCanonical(PAGE_URL);
+
+    setMeta("property", "og:type", "article");
+    setMeta("property", "og:site_name", "CHOTAX");
+    setMeta("property", "og:url", PAGE_URL);
+    setMeta("property", "og:title", PAGE_TITLE);
+    setMeta("property", "og:description", PAGE_DESCRIPTION);
+    setMeta("property", "og:image", SOCIAL_IMAGE);
+    setMeta("property", "og:image:alt", "DramaxHub Enterprise digital ecosystem interface");
+    setMeta("name", "twitter:card", "summary_large_image");
+    setMeta("name", "twitter:title", PAGE_TITLE);
+    setMeta("name", "twitter:description", PAGE_DESCRIPTION);
+    setMeta("name", "twitter:image", SOCIAL_IMAGE);
+    setMeta("name", "twitter:image:alt", "DramaxHub Enterprise digital ecosystem interface");
+
+    let structuredData = document.getElementById("dramaxhub-case-study-schema");
+    if (!structuredData) {
+      structuredData = document.createElement("script");
+      structuredData.id = "dramaxhub-case-study-schema";
+      structuredData.type = "application/ld+json";
+      document.head.appendChild(structuredData);
+    }
+    structuredData.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "CreativeWork",
+      name: "DramaxHub Enterprise Case Study",
+      url: PAGE_URL,
+      description: PAGE_DESCRIPTION,
+      image: SOCIAL_IMAGE,
+      creator: {
+        "@type": "Person",
+        name: "Samuel David Okenwa",
+        alternateName: "CHOTAX",
+        url: SITE_URL,
+      },
+      about: {
+        "@type": "Thing",
+        name: "Digital entertainment ecosystem engineering",
+      },
+    });
+  }, []);
+
   return (
     <main className="case-study">
       <nav className="case-nav">
