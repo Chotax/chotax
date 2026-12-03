@@ -3,7 +3,7 @@ const CASE_PATH = "/projects/dramaxhub";
 const CASE_URL = `${SITE_URL}${CASE_PATH}`;
 const CASE_TITLE = "DramaxHub Case Study | Samuel David Okenwa (CHOTAX)";
 const CASE_DESCRIPTION =
-  "Explore how Samuel David Okenwa (CHOTAX) contributes to DramaxHub Enterprise, a connected digital entertainment ecosystem spanning entertainment, creative production and education.";
+  "See how Samuel David Okenwa (CHOTAX) built DramaxHub features including scheduled video publishing, secure admin workspaces, user profiles and caching.";
 const CASE_IMAGE = `${SITE_URL}/projects/dramaxhub-ecosystem-desktop.webp`;
 
 const structuredData = {
