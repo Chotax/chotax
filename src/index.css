@@ -2,8 +2,8 @@
 
 :root {
   font-family: Inter, system-ui, sans-serif;
-  color: #dde5f0;
-  background: #080a12;
+  color: #f2f5fb;
+  background: #080b12;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -22,4 +22,10 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  background: #080b12;
+}
+
+::selection {
+  color: #fff;
+  background: rgba(68, 139, 255, 0.45);
 }

@@ -5,7 +5,7 @@ const SITE_URL = "https://chotax.techlegend4life.workers.dev";
 const PAGE_URL = `${SITE_URL}/projects/dramaxhub`;
 const PAGE_TITLE = "DramaxHub Case Study | Samuel David Okenwa (CHOTAX)";
 const PAGE_DESCRIPTION =
-  "Explore how Samuel David Okenwa (CHOTAX) contributes to DramaxHub Enterprise, a connected digital entertainment ecosystem spanning entertainment, creative production and education.";
+  "See how Samuel David Okenwa (CHOTAX) built DramaxHub features including scheduled video publishing, secure admin workspaces, user profiles and caching.";
 const SOCIAL_IMAGE = `${SITE_URL}/projects/dramaxhub-ecosystem-desktop.webp`;
 
 function setMeta(attribute, key, content) {
@@ -96,11 +96,17 @@ export default function DramaxhubCaseStudy() {
         <p className="case-company">DRAMAXHUB ENTERPRISE</p>
         <h1>Engineering a connected <span>digital entertainment ecosystem.</span></h1>
         <p className="case-intro">
-          A multi-platform digital ecosystem bringing entertainment, creative production
-          and education together through connected web experiences.
+          As Core Developer, I built every feature on the DramaxHub website across
+          frontend and backend. I also worked with the team to solve challenges
+          throughout development.
         </p>
+        <ul className="case-scope" aria-label="My project responsibilities">
+          <li>End-to-end features</li>
+          <li>Full-stack development</li>
+          <li>Team problem-solving</li>
+        </ul>
         <div className="case-actions">
-          <a href="#overview" className="case-primary">Explore the project ↓</a>
+          <a href="#my-role" className="case-primary">See my contribution ↓</a>
           <a href="https://dramaxhub.com/" target="_blank" rel="noreferrer" className="case-secondary">Live website ↗</a>
         </div>
         <div className="case-hero-image">
@@ -108,8 +114,23 @@ export default function DramaxhubCaseStudy() {
         </div>
       </section>
 
+      <section className="case-section case-role" id="my-role">
+        <p className="case-eyebrow">01 / MY CONTRIBUTION</p>
+        <h2>I built every website feature, end to end.</h2>
+        <p>
+          I owned feature development across the frontend and backend, and worked
+          with the team to resolve the challenges we encountered during development.
+        </p>
+        <div className="case-role-grid">
+          <article><h3>Feature ownership</h3><p>Created every feature on the DramaxHub website.</p></article>
+          <article><h3>Full-stack development</h3><p>Built features across frontend experiences and backend functionality.</p></article>
+          <article><h3>UI/UX design</h3><p>Worked across interface design and the website's user experience.</p></article>
+          <article><h3>Team problem-solving</h3><p>Collaborated with teammates to work through challenges during development.</p></article>
+        </div>
+      </section>
+
       <section className="case-section" id="overview">
-        <p className="case-eyebrow">01 / PROJECT OVERVIEW</p>
+        <p className="case-eyebrow">02 / PROJECT OVERVIEW</p>
         <h2>One ecosystem. Multiple digital experiences.</h2>
         <p>
           DramaxHub Enterprise is a digital ecosystem developed to bring different areas
@@ -122,23 +143,60 @@ export default function DramaxhubCaseStudy() {
         </div>
       </section>
 
-      <section className="case-section case-role">
-        <p className="case-eyebrow">02 / MY ROLE</p>
-        <h2>From interface design to implementation.</h2>
+      <section className="case-section case-features">
+        <p className="case-eyebrow">03 / FEATURES I BUILT</p>
+        <h2>Practical features across the full stack.</h2>
         <p>
-          As a Core Developer at DramaxHub Enterprise, I contribute to the development
-          of its digital ecosystem, working across design and engineering.
+          From automated content publishing to secure admin tools and user
+          profiles, I built features used across the DramaxHub website.
         </p>
-        <div className="case-role-grid">
-          <article><h3>UI/UX Design</h3><p>Designing user interfaces and digital experiences.</p></article>
-          <article><h3>Frontend Development</h3><p>Building responsive interfaces and interactive experiences.</p></article>
-          <article><h3>Backend Development</h3><p>Developing server-side functionality and application logic.</p></article>
-          <article><h3>Platform Engineering</h3><p>Working toward connected systems designed for maintainability and independent operation.</p></article>
+        <div className="case-feature-grid">
+          <article>
+            <span>01 / AUTOMATION</span>
+            <h3>Scheduled video pipeline</h3>
+            <p>
+              Created a cron job that discovers, filters and enriches videos,
+              then deploys them to the website every six hours.
+            </p>
+          </article>
+          <article>
+            <span>02 / ADMIN TOOLS</span>
+            <h3>Permission-based admin spaces</h3>
+            <p>
+              Built separate workspaces for admins and limited each admin’s
+              operations to their permitted features.
+            </p>
+          </article>
+          <article>
+            <span>03 / SECURITY</span>
+            <h3>Two-factor access and activity logs</h3>
+            <p>
+              Made two-factor authentication a requirement for admin access,
+              with admin activity monitored and logged.
+            </p>
+          </article>
+          <article>
+            <span>04 / USER PROFILES</span>
+            <h3>Editable profiles and avatars</h3>
+            <p>
+              Created profile pages where users can update their username
+              and avatar.
+            </p>
+          </article>
         </div>
       </section>
 
+      <section className="case-section case-outcome">
+        <p className="case-eyebrow">04 / CHALLENGE &amp; SOLUTION</p>
+        <h2>Addressing slow page loads with caching.</h2>
+        <p>
+          The team encountered slow loading on the landing page and other
+          pages. I introduced caching to improve their loading performance.
+        </p>
+      </section>
+
       <section className="case-section">
-        <p className="case-eyebrow">03 / PRODUCT SHOWCASE</p>
+        <p className="case-eyebrow">05 / PRODUCT SHOWCASE</p>
         <h2>Designed for desktop and mobile.</h2>
         <p>A look at selected interfaces from the DramaxHub ecosystem.</p>
         <div className="case-gallery">
@@ -153,25 +211,24 @@ export default function DramaxhubCaseStudy() {
         </div>
       </section>
 
-      <section className="case-section case-outcome">
-        <p className="case-eyebrow">04 / ENGINEERING APPROACH</p>
-        <h2>Built with long-term maintainability in mind.</h2>
-        <p>
-          An important objective of my development work is creating systems that can
-          maintain their core operations with less repetitive manual intervention,
-          reducing ongoing operational effort for the owners.
-        </p>
-        <p>
-          The project brings together interface design, application development and
-          the engineering of connected digital experiences.
-        </p>
-      </section>
-
       <section className="case-cta">
-        <p className="case-eyebrow">EXPLORE DRAMAXHUB</p>
-        <h2>Experience the live platform.</h2>
-        <p>Visit the public DramaxHub website to explore the ecosystem.</p>
-        <a href="https://dramaxhub.com/" target="_blank" rel="noreferrer" className="case-primary">Visit DramaxHub ↗</a>
+        <p className="case-eyebrow">YOUR NEXT PROJECT</p>
+        <h2>Need a developer for your next build?</h2>
+        <p>
+          If you’re looking for full-stack development for a website or digital
+          product, let’s talk about what you’re building.
+        </p>
+        <div className="case-cta-actions">
+          <a
+            href="mailto:techlegend4life@gmail.com?subject=Project%20inquiry%20for%20CHOTAX"
+            className="case-primary"
+          >
+            Discuss a project ↗
+          </a>
+          <a href="https://dramaxhub.com/" target="_blank" rel="noreferrer" className="case-secondary">
+            Visit the live project ↗
+          </a>
+        </div>
       </section>
 
       <footer className="case-footer">
