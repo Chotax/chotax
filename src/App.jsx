@@ -30,6 +30,17 @@ const projects = [
       "A digital entertainment ecosystem involving web experiences, streaming functionality and connected platforms.",
     tags: ["React", "JavaScript", "Backend", "UI/UX"],
     status: "Featured project",
+    url: "https://dramaxhub.com/",
+    linkLabel: "Visit live project",
+    gallery: [
+      { src: "/projects/dramaxhub-ecosystem-desktop.webp", alt: "DramaxHub Enterprise ecosystem homepage on desktop", label: "Enterprise ecosystem" },
+      { src: "/projects/dramaxhub-entertainment-desktop.webp", alt: "DramaxHub Entertainment streaming homepage on desktop", label: "Entertainment homepage" },
+      { src: "/projects/dramaxhub-entertainment-browse.webp", alt: "DramaxHub Entertainment browsing interface", label: "Browse experience" },
+      { src: "/projects/dramaxhub-watch-desktop.webp", alt: "DramaxHub movie watch page with video player and recommendations", label: "Watch experience" },
+      { src: "/projects/dramaxhub-watch-mobile.webp", alt: "DramaxHub mobile watch page", label: "Mobile watch page" },
+      { src: "/projects/dramaxhub-home-mobile.webp", alt: "DramaxHub Entertainment mobile homepage", label: "Mobile homepage" },
+      { src: "/projects/dramaxhub-ecosystem-mobile.webp", alt: "DramaxHub Enterprise mobile homepage", label: "Mobile ecosystem" },
+    ],
   },
   {
     number: "02",
@@ -329,6 +340,35 @@ function App() {
               <div className="project-tags">
                 {project.tags.map((tag) => <span key={tag}>{tag}</span>)}
               </div>
+              {project.gallery ? (
+                <div className="project-gallery" aria-label={`${project.name} screenshots`}>
+                  {project.gallery.map((shot) => (
+                    <a
+                      className="project-gallery-item"
+                      href={shot.src}
+                      target="_blank"
+                      rel="noreferrer"
+                      key={shot.src}
+                      aria-label={`Open screenshot: ${shot.label}`}
+                    >
+                      <img src={shot.src} alt={shot.alt} loading="lazy" />
+                      <span>{shot.label}</span>
+                    </a>
+                  ))}
+                </div>
+              ) : null}
+              {project.url ? (
+                <a
+                  className="text-link project-link"
+                  href={project.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`${project.linkLabel}: ${project.name}`}
+                >
+                  {project.linkLabel}
+                  <SpriteIcon name="arrow-up-right" size={17} />
+                </a>
+              ) : null}
             </article>
           ))}
         </div>
