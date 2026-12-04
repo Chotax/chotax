@@ -103,7 +103,7 @@ function App() {
         </button>
 
         <nav className={menuOpen ? "nav-links open" : "nav-links"}>
-          {["About", "Experience", "Skills", "Projects", "Contact"].map((item) => (
+          {["About", "Experience", "Services", "Skills", "Projects", "Contact"].map((item) => (
             <a
               key={item}
               href={`#${item.toLowerCase()}`}
@@ -266,19 +266,6 @@ function App() {
       </div>
     </article>
 
-    <article className="experience-card">
-      <div className="experience-meta">
-        <span>2026</span>
-      </div>
-      <div>
-        <h3>Freelance Developer</h3>
-        <p className="experience-company">Independent Projects</p>
-        <p>
-          Delivering freelance development work and applying
-          technical skills to practical client requirements.
-        </p>
-      </div>
-    </article>
   </div>
 </section>
 
