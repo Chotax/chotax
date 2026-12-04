@@ -5,6 +5,7 @@ const CASE_TITLE = "DramaxHub Case Study | Samuel David Okenwa (CHOTAX)";
 const CASE_DESCRIPTION =
   "See how Samuel David Okenwa (CHOTAX) built DramaxHub features including scheduled video publishing, secure admin workspaces, user profiles and caching.";
 const CASE_IMAGE = `${SITE_URL}/projects/dramaxhub-ecosystem-desktop.webp`;
+const CASE_IMAGE_ALT = "DramaxHub Enterprise digital ecosystem interface";
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -81,6 +82,11 @@ export default {
             element.setAttribute("content", CASE_IMAGE);
           },
         })
+        .on('meta[property="og:image:alt"]', {
+          element(element) {
+            element.setAttribute("content", CASE_IMAGE_ALT);
+          },
+        })
         .on('meta[name="twitter:card"]', {
           element(element) {
             element.setAttribute("content", "summary_large_image");
@@ -99,6 +105,11 @@ export default {
         .on('meta[name="twitter:image"]', {
           element(element) {
             element.setAttribute("content", CASE_IMAGE);
+          },
+        })
+        .on('meta[name="twitter:image:alt"]', {
+          element(element) {
+            element.setAttribute("content", CASE_IMAGE_ALT);
           },
         })
         .on("head", {

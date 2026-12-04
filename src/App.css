@@ -318,6 +318,34 @@ button:focus-visible {
   color: var(--blue);
 }
 
+.cv-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 17px;
+  color: var(--muted-soft);
+  font-size: 11px;
+}
+
+.cv-download-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  color: #b7c5db;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: rgba(183, 197, 219, 0.35);
+  text-underline-offset: 3px;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.cv-download-link:hover {
+  color: var(--blue);
+  text-decoration-color: currentColor;
+}
+
 .hero-proof {
   display: flex;
   align-items: center;
@@ -725,12 +753,27 @@ html.motion-ready [data-reveal].is-visible {
   font-weight: 650;
 }
 
-.experience-card div > p:last-child {
+.experience-summary {
   max-width: 710px;
-  margin: 0;
+  margin: 0 0 12px;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.8;
+}
+
+.experience-responsibilities {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 20px;
+  margin: 0;
+  padding-left: 17px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.experience-responsibilities li::marker {
+  color: var(--blue);
 }
 
 .services-grid {
@@ -841,6 +884,24 @@ html.motion-ready [data-reveal].is-visible {
   color: var(--muted-soft);
   font-size: 10px;
   margin: 0;
+}
+
+.learning-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 15px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.learning-note svg {
+  flex: 0 0 auto;
+  color: var(--violet);
+}
+
+.learning-note strong {
+  color: var(--text);
 }
 
 .skill-arrow {
@@ -1246,6 +1307,13 @@ html.motion-ready [data-reveal].is-visible {
   line-height: 1.8;
 }
 
+.contact-panel .contact-location {
+  margin: 17px 0 0;
+  color: #aab8cc;
+  font-size: 10px;
+  letter-spacing: 0.4px;
+}
+
 .footer {
   padding-block: 22px 28px;
   display: grid;
@@ -1454,6 +1522,10 @@ html.motion-ready [data-reveal].is-visible {
     grid-template-columns: 1fr;
     gap: 15px;
     padding: 22px;
+  }
+
+  .experience-responsibilities {
+    grid-template-columns: 1fr;
   }
 
   .experience-meta {

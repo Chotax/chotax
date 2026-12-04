@@ -1,4 +1,4 @@
-import { BrainCircuit } from "lucide-react";
+import { BrainCircuit, Download } from "lucide-react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import DramaxhubCaseStudy from "./DramaxhubCaseStudy";
 import "./App.css";
@@ -72,17 +72,23 @@ const projects = [
     category: "Software Engineering",
     description:
       "A growing collection of experiments, automation tools and practical engineering solutions.",
-    tags: ["Python", "JavaScript", "SQL"],
+    tags: ["Python (learning)", "JavaScript", "SQL"],
     status: "Ongoing work",
   },
 ];
 
 const skills = [
-  { name: "HTML & CSS", level: "Frontend", icon: "code" },
+  { name: "HTML & CSS", level: "Web fundamentals", icon: "code" },
   { name: "JavaScript", level: "Programming", icon: "terminal" },
   { name: "React", level: "Frontend", icon: "layers" },
-  { name: "Python", level: "Programming", icon: BrainCircuit },
-  { name: "SQL", level: "Databases", icon: "globe" },
+  { name: "SQL", level: "Database queries", icon: "globe" },
+  { name: "SQLite + Cloudflare D1", level: "Relational data", icon: "globe" },
+  { name: "Cloudflare Workers", level: "Serverless runtime", icon: "code" },
+  { name: "Cloudflare KV + R2", level: "Storage", icon: "layers" },
+  { name: "Cloudflare Wrangler", level: "Cloud tooling", icon: "terminal" },
+  { name: "Git + GitHub", level: "Version control", icon: "github" },
+  { name: "VS Code", level: "Development environment", icon: "code" },
+  { name: "Node.js testing tools", level: "Testing", icon: "terminal" },
 ];
 
 const navigation = [
@@ -325,6 +331,25 @@ function App() {
             <a href="#contact" className="hero-contact-link">Contact me</a>
           </div>
 
+          <div className="cv-downloads" aria-label="Download Samuel's CV">
+            <a
+              href="/career-assets/Samuel_David_Okenwa_Full-Stack_Developer_CV.pdf"
+              download="Samuel_David_Okenwa_Full-Stack_Developer_CV.pdf"
+              className="cv-download-link"
+            >
+              <Download size={15} aria-hidden="true" />
+              Download CV (PDF)
+            </a>
+            <span aria-hidden="true">·</span>
+            <a
+              href="/career-assets/Samuel_David_Okenwa_Full-Stack_Developer_CV.docx"
+              download="Samuel_David_Okenwa_Full-Stack_Developer_CV.docx"
+              className="cv-download-link"
+            >
+              Editable DOCX
+            </a>
+          </div>
+
           <div className="hero-proof">
             <span>Frontend</span>
             <i aria-hidden="true" />
@@ -392,50 +417,56 @@ function App() {
         </div>
       </section>
 
-<section className="experience section-container" id="experience">
-  <div className="section-heading" data-reveal>
-    <p className="eyebrow">02 / EXPERIENCE</p>
-      <h2>Good work comes from getting involved.</h2>
-    <p className="section-subtitle">
-      Practical experience in business management and software development.
-    </p>
-  </div>
+      <section className="experience section-container" id="experience">
+        <div className="section-heading" data-reveal>
+          <p className="eyebrow">02 / EXPERIENCE</p>
+          <h2>Good work comes from getting involved.</h2>
+          <p className="section-subtitle">
+            Practical experience in software development and business operations.
+          </p>
+        </div>
 
-  <div className="experience-list">
-    <article className="experience-card" data-reveal>
-      <div className="experience-meta">
-        <span>May 2026 — Present</span>
-        <span className="experience-current">Current</span>
-      </div>
-      <div>
-        <h3>Core Developer</h3>
-        <p className="experience-company">DramaxHub Enterprise</p>
-        <p>
-          Developing the DramaxHub digital ecosystem, including
-          entertainment, studio and academy platforms. Responsible
-          for UI/UX design, frontend and backend development, and
-          building solutions designed for independent operation.
-        </p>
-      </div>
-    </article>
+        <div className="experience-list">
+          <article className="experience-card" data-reveal>
+            <div className="experience-meta">
+              <span>May 2026 — Present</span>
+              <span className="experience-current">Current</span>
+            </div>
+            <div>
+              <h3>Core Developer</h3>
+              <p className="experience-company">DramaxHub Enterprise</p>
+              <p className="experience-summary">
+                Developed the DramaxHub digital ecosystem end to end across
+                interface design, application engineering, data and deployment.
+              </p>
+              <ul className="experience-responsibilities" aria-label="DramaxHub responsibilities">
+                <li>UI/UX design, frontend engineering and backend development.</li>
+                <li>Database architecture and integration, API integrations and cloud infrastructure.</li>
+                <li>Automation, authentication and security, deployment and maintenance.</li>
+              </ul>
+            </div>
+          </article>
 
-    <article className="experience-card" data-reveal>
-      <div className="experience-meta">
-        <span>June 2023 — June 2026</span>
-      </div>
-      <div>
-        <h3>Manager</h3>
-        <p className="experience-company">Okenwa Exclusive Ventures</p>
-        <p>
-          Three years of business management experience, developing
-          practical skills in operations, responsibility and
-          organizational coordination.
-        </p>
-      </div>
-    </article>
-
-  </div>
-</section>
+          <article className="experience-card" data-reveal>
+            <div className="experience-meta">
+              <span>June 2023 — June 2026</span>
+            </div>
+            <div>
+              <h3>Manager</h3>
+              <p className="experience-company">Okenwa Exclusive Ventures</p>
+              <p className="experience-summary">
+                Managed daily operations, employee coordination and customer
+                service for the business.
+              </p>
+              <ul className="experience-responsibilities" aria-label="Management responsibilities">
+                <li>Coordinated employees and managed stock and inventory replenishment.</li>
+                <li>Handled employee wage payments and banking transactions.</li>
+                <li>Resolved customer and employee complaints, monitored CCTV, and supported general operations.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </section>
 
       <section className="services section-container" id="services">
         <div className="section-heading" data-reveal>
@@ -476,7 +507,11 @@ function App() {
           <p className="eyebrow">04 / TOOLKIT</p>
           <h2>Tools I use to bring ideas to life.</h2>
           <p className="section-subtitle">
-            Technologies I work with and continue developing my expertise in.
+            Technologies and tools I use across software development.
+          </p>
+          <p className="learning-note">
+            <BrainCircuit size={15} aria-hidden="true" />
+            <span><strong>Currently learning:</strong> Python, TypeScript and Java.</span>
           </p>
         </div>
 
@@ -595,6 +630,7 @@ function App() {
           <a href="mailto:techlegend4life@gmail.com" className="button-primary">
             Contact me <SpriteIcon name="arrow-up-right" size={18} />
           </a>
+          <p className="contact-location">Based in Nigeria</p>
         </div>
       </section>
 

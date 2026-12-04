@@ -45,6 +45,11 @@ Features I built include:
 - [Live platform](https://dramaxhub.com/)
 - [Detailed engineering case study](https://chotax.techlegend4life.workers.dev/projects/dramaxhub)
 
+## CV
+
+- [Download the PDF CV](public/career-assets/Samuel_David_Okenwa_Full-Stack_Developer_CV.pdf)
+- [Download the editable DOCX CV](public/career-assets/Samuel_David_Okenwa_Full-Stack_Developer_CV.docx)
+
 ## Portfolio Experience
 
 The portfolio is built with React and Vite and runs on Cloudflare Workers. It includes a lazily loaded, pointer-responsive 3D wireframe hero with a static SVG fallback, scroll-triggered content reveals, and an interactive project screenshot gallery. The interface supports keyboard and touch navigation and respects reduced-motion preferences.

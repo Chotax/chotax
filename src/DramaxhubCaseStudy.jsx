@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   Boxes,
   CircleUserRound,
+  Download,
   Film,
   GraduationCap,
   LayoutDashboard,
@@ -235,6 +236,15 @@ export default function DramaxhubCaseStudy() {
         <a href="/" className="case-brand">
           <span className="case-brand-mark" aria-hidden="true">CT</span>
           <span>CHOTAX<small>PROJECT ARCHIVE</small></span>
+        </a>
+        <a
+          href="/career-assets/Samuel_David_Okenwa_Full-Stack_Developer_CV.pdf"
+          download="Samuel_David_Okenwa_Full-Stack_Developer_CV.pdf"
+          className="case-cv-link"
+          aria-label="Download Samuel David Okenwa's CV (PDF)"
+        >
+          <Download size={15} aria-hidden="true" />
+          <span>Download CV</span>
         </a>
         <a href="https://dramaxhub.com/" target="_blank" rel="noreferrer" className="case-live-link">
           Visit live platform <ArrowUpRight size={16} aria-hidden="true" />
