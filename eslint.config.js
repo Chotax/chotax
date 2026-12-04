@@ -5,7 +5,13 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', '.wrangler']),
+  {
+    files: ['src/worker.js'],
+    languageOptions: {
+      globals: { HTMLRewriter: 'readonly' },
+    },
+  },
   {
     files: ['**/*.{js,jsx}'],
     extends: [

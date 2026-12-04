@@ -1,7 +1,9 @@
 import { BrainCircuit } from "lucide-react";
-import { useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import DramaxhubCaseStudy from "./DramaxhubCaseStudy";
 import "./App.css";
+
+const LazyHeroScene = lazy(() => import("./HeroScene.jsx"));
 
 /** Reusable icons loaded from the public SVG sprite. */
 function SpriteIcon({ name, size = 18, className, title }) {
@@ -25,14 +27,26 @@ function SpriteIcon({ name, size = 18, className, title }) {
 const projects = [
   {
     number: "01",
-    name: "Dramaxhub",
-    category: "Entertainment Ecosystem",
+    name: "DramaxHub Enterprise",
+    category: "Full-stack digital product",
     description:
-      "A connected digital ecosystem spanning entertainment, creative production and education.",
-    tags: ["React", "JavaScript", "Backend", "UI/UX"],
+      "End-to-end engineering across a connected entertainment ecosystem, including product interfaces, backend features, scheduled publishing and secure admin tools.",
+    tags: ["React", "JavaScript", "UI/UX", "Automation", "Cloudflare"],
     status: "Featured project",
     url: "/projects/dramaxhub",
     linkLabel: "View case study",
+    liveUrl: "https://dramaxhub.com/",
+    scope: [
+      "UI/UX design",
+      "Frontend architecture",
+      "Backend engineering",
+      "Database integration",
+      "Cloud infrastructure",
+      "Automation",
+      "Authentication & security",
+      "API integrations",
+      "Deployment & maintenance",
+    ],
     gallery: [
       { src: "/projects/dramaxhub-ecosystem-desktop.webp", alt: "DramaxHub Enterprise ecosystem homepage on desktop", label: "Enterprise ecosystem" },
       { src: "/projects/dramaxhub-entertainment-desktop.webp", alt: "DramaxHub Entertainment streaming homepage on desktop", label: "Entertainment homepage" },
@@ -71,10 +85,161 @@ const skills = [
   { name: "SQL", level: "Databases", icon: "globe" },
 ];
 
+const navigation = [
+  { label: "About", id: "about" },
+  { label: "Experience", id: "experience" },
+  { label: "Services", id: "services" },
+  { label: "Skills", id: "skills" },
+  { label: "Projects", id: "projects" },
+  { label: "Contact", id: "contact" },
+];
+
+function HeroSceneFallback() {
+  return (
+    <div className="hero-scene-fallback" aria-hidden="true">
+      <svg viewBox="0 0 360 320" focusable="false">
+        <circle cx="180" cy="158" r="112" />
+        <circle cx="180" cy="158" r="80" />
+        <path d="m180 70 70 43-13 81-75 50-71-52-12-79 74-43 71 43-62 38-83-38 12 79 75-41 71 43-71 50-2-88 75-41M109 113l63 38 78-38m-88 151v-103" />
+        <circle cx="180" cy="70" r="4" />
+        <circle cx="250" cy="113" r="4" />
+        <circle cx="237" cy="194" r="4" />
+        <circle cx="162" cy="244" r="4" />
+        <circle cx="91" cy="192" r="4" />
+        <circle cx="79" cy="113" r="4" />
+      </svg>
+      <span>CHOTAX / SYSTEMS IN MOTION</span>
+    </div>
+  );
+}
+
+function FeaturedProjectPreview({ gallery }) {
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const selectedShot = gallery[selectedIndex];
+
+  const selectWithKeyboard = (event, index) => {
+    const nextIndex = event.key === "ArrowRight"
+      ? (index + 1) % gallery.length
+      : event.key === "ArrowLeft"
+        ? (index - 1 + gallery.length) % gallery.length
+        : event.key === "Home"
+          ? 0
+          : event.key === "End"
+            ? gallery.length - 1
+            : null;
+    if (nextIndex === null) return;
+
+    event.preventDefault();
+    setSelectedIndex(nextIndex);
+    const tabs = event.currentTarget.parentElement?.querySelectorAll('[role="tab"]');
+    tabs?.[nextIndex]?.focus();
+  };
+
+  return (
+    <div className="project-preview">
+      <a
+        className="project-preview-main"
+        href={selectedShot.src}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={`Open full-size screenshot: ${selectedShot.label}`}
+      >
+        <img
+          id="dramaxhub-preview-image"
+          src={selectedShot.src}
+          alt={selectedShot.alt}
+          loading="lazy"
+        />
+        <span>{selectedShot.label}</span>
+        <span className="project-preview-count" aria-hidden="true">
+          {String(selectedIndex + 1).padStart(2, "0")} / {String(gallery.length).padStart(2, "0")}
+        </span>
+      </a>
+      <div className="project-preview-rail" role="tablist" aria-label="DramaxHub screenshots">
+        {gallery.map((shot, index) => (
+          <button
+            className={`project-gallery-item${index === selectedIndex ? " is-selected" : ""}`}
+            type="button"
+            role="tab"
+            aria-selected={index === selectedIndex}
+            aria-controls="dramaxhub-preview-image"
+            aria-label={`Show ${shot.label} screenshot`}
+            tabIndex={index === selectedIndex ? 0 : -1}
+            key={shot.src}
+            onClick={() => setSelectedIndex(index)}
+            onKeyDown={(event) => selectWithKeyboard(event, index)}
+          >
+            <img src={shot.src} alt="" loading="lazy" />
+            <span>{shot.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("home");
 
   const closeMenu = () => setMenuOpen(false);
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion || !("IntersectionObserver" in window)) return undefined;
+
+    document.documentElement.classList.add("motion-ready");
+    const revealObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -36px 0px" },
+    );
+    document.querySelectorAll("[data-reveal]").forEach((element) => {
+      revealObserver.observe(element);
+    });
+
+    const sectionObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveSection(entry.target.id);
+        });
+      },
+      { rootMargin: "-28% 0px -62% 0px", threshold: 0 },
+    );
+    document.querySelectorAll("main > section[id]").forEach((section) => {
+      sectionObserver.observe(section);
+    });
+
+    return () => {
+      revealObserver.disconnect();
+      sectionObserver.disconnect();
+      document.documentElement.classList.remove("motion-ready");
+    };
+  }, []);
+
+  const handleProjectPointerMove = (event) => {
+    if (event.pointerType === "touch") return;
+    const card = event.currentTarget;
+    const bounds = card.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width;
+    const y = (event.clientY - bounds.top) / bounds.height;
+    card.style.setProperty("--pointer-x", `${x * 100}%`);
+    card.style.setProperty("--pointer-y", `${y * 100}%`);
+    card.style.setProperty("--tilt-x", `${(0.5 - y) * 3}deg`);
+    card.style.setProperty("--tilt-y", `${(x - 0.5) * 3}deg`);
+  };
+
+  const resetProjectPointer = (event) => {
+    const card = event.currentTarget;
+    card.style.setProperty("--tilt-x", "0deg");
+    card.style.setProperty("--tilt-y", "0deg");
+  };
 
   if (window.location.pathname.replace(/\/$/, "") === "/projects/dramaxhub") {
     return <DramaxhubCaseStudy />;
@@ -82,34 +247,37 @@ function App() {
 
   return (
     <main>
+      <a className="skip-link" href="#home">Skip to main content</a>
       <header className="navbar">
         <a href="#home" className="brand" onClick={closeMenu}>
-          <img
-            src="/brand/chotax-logo.webp"
-            alt="CHOTAX"
-            className="brand-logo"
-            width="320"
-            height="256"
-          />
+          <SpriteIcon name="chotax-mark" size={35} className="brand-mark" />
+          <span className="brand-wordmark">CHOTAX</span>
         </a>
 
         <button
           className="mobile-menu"
           onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Toggle navigation"
+          aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+          aria-controls="primary-navigation"
           aria-expanded={menuOpen}
         >
           {menuOpen ? <SpriteIcon name="close" size={22} /> : <SpriteIcon name="menu" size={22} />}
         </button>
 
-        <nav className={menuOpen ? "nav-links open" : "nav-links"}>
-          {["About", "Experience", "Services", "Skills", "Projects", "Contact"].map((item) => (
+        <nav
+          id="primary-navigation"
+          className={menuOpen ? "nav-links open" : "nav-links"}
+          aria-label="Primary navigation"
+        >
+          {navigation.map(({ label, id }) => (
             <a
-              key={item}
-              href={`#${item.toLowerCase()}`}
+              key={id}
+              href={`#${id}`}
+              className={activeSection === id ? "is-active" : undefined}
+              aria-current={activeSection === id ? "location" : undefined}
               onClick={closeMenu}
             >
-              {item}
+              {label}
             </a>
           ))}
           <a
@@ -133,27 +301,28 @@ function App() {
           <p className="eyebrow">DESIGN-MINDED SOFTWARE ENGINEER</p>
 
           <h1>
-            I build digital
+            I build complete
             <br />
-            experiences for
+            digital products
             <br />
-            <span>what's next.</span>
+            <span>from idea to launch.</span>
           </h1>
 
           <p className="hero-description">
-            I'm <strong>Samuel David Okenwa</strong>, known as
-            <strong> CHOTAX</strong>. I bring thoughtful design and software
-            engineering together to turn ambitious ideas into useful digital
-            products.
+            I’m <strong>Samuel David Okenwa</strong>, known as <strong>CHOTAX</strong> —
+            a Full-Stack Software Developer. I bring products to life through
+            thoughtful interface design, frontend engineering, backend systems,
+            databases and deployment.
           </p>
 
           <div className="hero-actions">
             <a href="#projects" className="button-primary">
-              Explore selected work <SpriteIcon name="arrow-up-right" size={18} />
+              Explore my work <SpriteIcon name="arrow-up-right" size={18} />
             </a>
-            <a href="#contact" className="button-secondary">
-              Start a conversation
+            <a href="#experience" className="button-secondary">
+              View my experience
             </a>
+            <a href="#contact" className="hero-contact-link">Contact me</a>
           </div>
 
           <div className="hero-proof">
@@ -168,16 +337,15 @@ function App() {
         <div className="hero-visual">
           <div className="hero-orbit hero-orbit-one" aria-hidden="true" />
           <div className="hero-orbit hero-orbit-two" aria-hidden="true" />
-          <div className="hero-art-frame">
-            <img
-              src="/brand/chotax-logo.webp"
-              alt="The CHOTAX emblem, featuring a crowned CT mark and dragon"
-              className="hero-brand-art"
-              width="1152"
-              height="922"
-              fetchPriority="high"
-            />
-            <span className="hero-art-caption">DREAM. BUILD. EXPLORE.</span>
+          <div className="hero-art-frame hero-scene-frame">
+            <Suspense fallback={<HeroSceneFallback />}>
+              <LazyHeroScene />
+            </Suspense>
+            <div className="hero-scene-brand" aria-hidden="true">
+              <SpriteIcon name="chotax-mark" size={31} />
+              <span>CHOTAX / FULL-STACK ENGINEERING</span>
+            </div>
+            <span className="hero-scene-hint" aria-hidden="true">MOVE OR DRAG TO ORBIT</span>
           </div>
           <div className="floating-label label-top">
             <span className="floating-label-mark">01</span>
@@ -195,19 +363,19 @@ function App() {
       </section>
 
       <section className="about section-container" id="about">
-        <div className="section-heading">
+        <div className="section-heading" data-reveal>
           <p className="eyebrow">01 / A LITTLE ABOUT ME</p>
           <h2>Technology should make the <span>ambitious possible.</span></h2>
         </div>
 
         <div className="about-grid">
-          <div>
+          <div data-reveal>
             <p className="about-statement">
               I care about building things that are useful, considered and
               genuinely enjoyable to use.
             </p>
           </div>
-          <div className="about-details">
+          <div className="about-details" data-reveal>
             <p>
               I’m a software developer working across interface design,
               frontend and backend development. I enjoy taking a project from
@@ -225,7 +393,7 @@ function App() {
       </section>
 
 <section className="experience section-container" id="experience">
-  <div className="section-heading">
+  <div className="section-heading" data-reveal>
     <p className="eyebrow">02 / EXPERIENCE</p>
       <h2>Good work comes from getting involved.</h2>
     <p className="section-subtitle">
@@ -234,16 +402,16 @@ function App() {
   </div>
 
   <div className="experience-list">
-    <article className="experience-card">
+    <article className="experience-card" data-reveal>
       <div className="experience-meta">
         <span>May 2026 — Present</span>
         <span className="experience-current">Current</span>
       </div>
       <div>
         <h3>Core Developer</h3>
-        <p className="experience-company">Dramaxhub Enterprise</p>
+        <p className="experience-company">DramaxHub Enterprise</p>
         <p>
-          Developing the Dramaxhub digital ecosystem, including
+          Developing the DramaxHub digital ecosystem, including
           entertainment, studio and academy platforms. Responsible
           for UI/UX design, frontend and backend development, and
           building solutions designed for independent operation.
@@ -251,7 +419,7 @@ function App() {
       </div>
     </article>
 
-    <article className="experience-card">
+    <article className="experience-card" data-reveal>
       <div className="experience-meta">
         <span>June 2023 — June 2026</span>
       </div>
@@ -270,7 +438,7 @@ function App() {
 </section>
 
       <section className="services section-container" id="services">
-        <div className="section-heading">
+        <div className="section-heading" data-reveal>
           <p className="eyebrow">03 / HOW I CAN HELP</p>
           <h2>From first sketch to final build.</h2>
           <p className="section-subtitle">
@@ -279,21 +447,21 @@ function App() {
           </p>
         </div>
         <div className="services-grid">
-          <article className="service-card">
+          <article className="service-card" data-reveal>
             <span className="service-number">01</span>
             <SpriteIcon name="layers" size={23} className="service-icon" />
             <h3>Web experiences</h3>
             <p>Responsive websites that make your product, service or story easy to explore.</p>
             <span className="service-footer">DESIGN · FRONTEND</span>
           </article>
-          <article className="service-card">
+          <article className="service-card" data-reveal>
             <span className="service-number">02</span>
             <SpriteIcon name="code" size={23} className="service-icon" />
             <h3>Product development</h3>
             <p>Practical application features built with attention to usability and detail.</p>
             <span className="service-footer">REACT · JAVASCRIPT</span>
           </article>
-          <article className="service-card">
+          <article className="service-card" data-reveal>
             <span className="service-number">03</span>
             <SpriteIcon name="globe" size={23} className="service-icon" />
             <h3>Connected systems</h3>
@@ -304,7 +472,7 @@ function App() {
       </section>
 
       <section className="skills section-container" id="skills">
-        <div className="section-heading">
+        <div className="section-heading" data-reveal>
           <p className="eyebrow">04 / TOOLKIT</p>
           <h2>Tools I use to bring ideas to life.</h2>
           <p className="section-subtitle">
@@ -316,7 +484,7 @@ function App() {
           {skills.map((skill) => {
             const SkillIcon = skill.icon;
             return (
-              <article className="skill-card" key={skill.name}>
+              <article className="skill-card" key={skill.name} data-reveal>
                 <div className="skill-icon">
                   {typeof SkillIcon === "string" ? (
                     <SpriteIcon name={SkillIcon} size={23} />
@@ -336,7 +504,7 @@ function App() {
       </section>
 
       <section className="projects section-container" id="projects">
-        <div className="section-heading project-heading">
+        <div className="section-heading project-heading" data-reveal>
           <div>
             <p className="eyebrow">05 / SELECTED WORK</p>
               <h2>A few things I've helped build.</h2>
@@ -356,7 +524,13 @@ function App() {
 
         <div className="projects-grid">
           {projects.map((project) => (
-            <article className={`project-card ${project.gallery ? "project-card-featured" : ""}`} key={project.number}>
+            <article
+              className={`project-card ${project.gallery ? "project-card-featured" : ""}`}
+              key={project.number}
+              data-reveal
+              onPointerMove={handleProjectPointerMove}
+              onPointerLeave={resetProjectPointer}
+            >
               <div className="project-info">
                 <div className="project-top">
                   <span>{project.number} / PROJECT</span>
@@ -366,6 +540,16 @@ function App() {
                 <p className="project-category">{project.category}</p>
                 <h3>{project.name}</h3>
                 <p className="project-description">{project.description}</p>
+                {project.scope ? (
+                  <div className="project-scope">
+                    <p>End-to-end engineering scope</p>
+                    <ul aria-label={`${project.name} engineering capabilities`}>
+                      {project.scope.map((capability) => (
+                        <li key={capability}>{capability}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
                 {!project.gallery ? (
                   <div className="project-art" aria-hidden="true">
                     <span>{project.number}</span>
@@ -380,8 +564,6 @@ function App() {
                   <a
                     className="text-link project-link"
                     href={project.url}
-                    target="_blank"
-                    rel="noreferrer"
                     aria-label={`${project.linkLabel}: ${project.name}`}
                   >
                     {project.linkLabel}
@@ -390,33 +572,12 @@ function App() {
                 ) : null}
               </div>
               {project.gallery ? (
-                <div className="project-preview">
-                  <a
-                    className="project-preview-main"
-                    href={project.gallery[0].src}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`Open screenshot: ${project.gallery[0].label}`}
-                  >
-                    <img src={project.gallery[0].src} alt={project.gallery[0].alt} loading="lazy" />
-                    <span>{project.gallery[0].label}</span>
-                  </a>
-                  <div className="project-preview-rail">
-                    {project.gallery.slice(1, 4).map((shot) => (
-                      <a
-                        className="project-gallery-item"
-                        href={shot.src}
-                        target="_blank"
-                        rel="noreferrer"
-                        key={shot.src}
-                        aria-label={`Open screenshot: ${shot.label}`}
-                      >
-                        <img src={shot.src} alt={shot.alt} loading="lazy" />
-                        <span>{shot.label}</span>
-                      </a>
-                    ))}
-                  </div>
-                </div>
+                <FeaturedProjectPreview gallery={project.gallery} />
+              ) : null}
+              {project.liveUrl ? (
+                <a className="project-live-link" href={project.liveUrl} target="_blank" rel="noreferrer">
+                  Visit the live platform <SpriteIcon name="arrow-up-right" size={15} />
+                </a>
               ) : null}
             </article>
           ))}
@@ -424,7 +585,7 @@ function App() {
       </section>
 
       <section className="contact section-container" id="contact">
-        <div className="contact-panel">
+        <div className="contact-panel" data-reveal>
           <p className="eyebrow">06 / LET'S CONNECT</p>
           <h2>Have a good idea?<br /><span>Let's make it real.</span></h2>
           <p>
@@ -432,28 +593,25 @@ function App() {
             want to talk through an idea? I’d love to hear about it.
           </p>
           <a href="mailto:techlegend4life@gmail.com" className="button-primary">
-            Tell me about your project <SpriteIcon name="arrow-up-right" size={18} />
+            Contact me <SpriteIcon name="arrow-up-right" size={18} />
           </a>
         </div>
       </section>
 
       <footer className="footer section-container">
         <a href="#home" className="brand" aria-label="CHOTAX home">
-          <img
-            src="/brand/chotax-logo.webp"
-            alt="CHOTAX"
-            className="brand-logo footer-brand-logo"
-            width="320"
-            height="256"
-            loading="lazy"
-          />
+          <SpriteIcon name="chotax-mark" size={35} className="brand-mark" />
+          <span className="brand-wordmark">CHOTAX</span>
         </a>
         <p>Dream. Build. Explore.</p>
         <div className="footer-links">
-          <a href="https://github.com/chotax" target="_blank" rel="noreferrer">
+          <a href="https://github.com/chotax" target="_blank" rel="noreferrer" aria-label="CHOTAX on GitHub">
             <SpriteIcon name="github" size={18} />
           </a>
-          <a href="mailto:techlegend4life@gmail.com">
+          <a href="https://www.linkedin.com/in/samuel-okenwa-ab2763444" target="_blank" rel="noreferrer" aria-label="Samuel Okenwa on LinkedIn">
+            <SpriteIcon name="linkedin" size={18} />
+          </a>
+          <a href="mailto:techlegend4life@gmail.com" aria-label="Email Samuel David Okenwa">
             <SpriteIcon name="mail" size={18} />
           </a>
         </div>

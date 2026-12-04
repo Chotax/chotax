@@ -1,8 +1,8 @@
 # Samuel David Okenwa — CHOTAX
 
-**Full-Stack Web Developer | Software Engineering | Digital Product Development**
+**Full-Stack Software Developer | Digital Product Engineering**
 
-I build practical digital products from concept to deployment, working across frontend interfaces, backend functionality, databases and cloud infrastructure.
+I build complete digital products from concept to deployment, working across thoughtful interfaces, frontend engineering, backend systems, databases and cloud infrastructure.
 
 I'm the Core Developer at **DramaxHub Enterprise**, where I build the platform's website features end to end across frontend, backend, UI/UX and cloud deployment.
 
@@ -12,6 +12,11 @@ I'm the Core Developer at **DramaxHub Enterprise**, where I build the platform's
 - Interested in software architecture, maintainable systems and practical engineering.
 - Experienced with JavaScript, React, SQL and Cloudflare's developer platform.
 - Continuously developing my software engineering skills.
+
+## Experience
+
+- **DramaxHub Enterprise — Core Developer** | May 2026–Present
+- **Okenwa Exclusive Ventures — Manager** | June 2023–June 2026
 
 ## Technical Toolkit
 
@@ -28,18 +33,32 @@ I'm the Core Developer at **DramaxHub Enterprise**, where I build the platform's
 
 A connected digital entertainment ecosystem spanning entertainment, creative production and education.
 
-My engineering work includes:
-- End-to-end website feature development.
-- Frontend and backend implementation.
-- UI/UX design and responsive experiences.
-- Scheduled content publishing automation.
-- Permission-based administrative workspaces.
-- Two-factor authentication and activity logging.
-- User profile functionality and caching improvements.
+My end-to-end engineering scope includes UI/UX design, frontend architecture, backend engineering, database integration, cloud infrastructure, API integrations, and deployment and maintenance.
+
+Features I built include:
+- A scheduled video pipeline that discovers, filters and enriches content every six hours.
+- Permission-based administrative workspaces, required two-factor authentication and activity logging.
+- User profiles with editable usernames and avatars.
+- Caching improvements to address slow page loads.
 
 **Explore:**
 - [Live platform](https://dramaxhub.com/)
 - [Detailed engineering case study](https://chotax.techlegend4life.workers.dev/projects/dramaxhub)
+
+## Portfolio Experience
+
+The portfolio is built with React and Vite and runs on Cloudflare Workers. It includes a lazily loaded, pointer-responsive 3D wireframe hero with a static SVG fallback, scroll-triggered content reveals, and an interactive project screenshot gallery. The interface supports keyboard and touch navigation and respects reduced-motion preferences.
+
+## Local Development
+
+```sh
+npm install
+npm run dev
+npm run lint
+npm run build
+```
+
+Production deployment is triggered automatically when changes are pushed to GitHub.
 
 ## Portfolio
 

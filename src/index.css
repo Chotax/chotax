@@ -16,6 +16,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 104px;
 }
 
 body {
@@ -23,6 +24,7 @@ body {
   min-width: 320px;
   min-height: 100vh;
   background: #080b12;
+  color: #f2f5fb;
 }
 
 ::selection {
