@@ -238,8 +238,8 @@ export default function DramaxhubCaseStudy() {
           <span>CHOTAX<small>PROJECT ARCHIVE</small></span>
         </a>
         <a
-          href="/career-assets/Samuel_David_Okenwa_Full-Stack_Developer_CV.pdf"
-          download="Samuel_David_Okenwa_Full-Stack_Developer_CV.pdf"
+          href="/career-assets/Samuel_Okenwa_Full_Stack_Developer_CV.pdf"
+          download="Samuel_Okenwa_Full_Stack_Developer_CV.pdf"
           className="case-cv-link"
           aria-label="Download Samuel David Okenwa's CV (PDF)"
         >

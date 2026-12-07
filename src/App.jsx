@@ -454,20 +454,12 @@ function App() {
 
           <div className="cv-downloads" aria-label="Download Samuel's CV">
             <a
-              href="/career-assets/Samuel_David_Okenwa_Full-Stack_Developer_CV.pdf"
-              download="Samuel_David_Okenwa_Full-Stack_Developer_CV.pdf"
+              href="/career-assets/Samuel_Okenwa_Full_Stack_Developer_CV.pdf"
+              download="Samuel_Okenwa_Full_Stack_Developer_CV.pdf"
               className="cv-download-link"
             >
               <Download size={15} aria-hidden="true" />
               Download CV (PDF)
-            </a>
-            <span aria-hidden="true">·</span>
-            <a
-              href="/career-assets/Samuel_David_Okenwa_Full-Stack_Developer_CV.docx"
-              download="Samuel_David_Okenwa_Full-Stack_Developer_CV.docx"
-              className="cv-download-link"
-            >
-              Editable DOCX
             </a>
           </div>
 

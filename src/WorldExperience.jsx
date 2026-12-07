@@ -61,11 +61,8 @@ function WorldSectionContent({ sectionId, projects, skills }) {
           backend systems, databases and deployment.
         </p>
         <div className="world-content-actions">
-          <a href="/career-assets/Samuel_David_Okenwa_Full-Stack_Developer_CV.pdf" download>
+          <a href="/career-assets/Samuel_Okenwa_Full_Stack_Developer_CV.pdf" download>
             Download CV <span aria-hidden="true">↓</span>
-          </a>
-          <a href="/career-assets/Samuel_David_Okenwa_Full-Stack_Developer_CV.docx" download>
-            Editable DOCX <span aria-hidden="true">↓</span>
           </a>
           <a href="mailto:techlegend4life@gmail.com">Start a conversation <span aria-hidden="true">↗</span></a>
         </div>
@@ -1006,36 +1003,111 @@ export default function WorldExperience({ onExit, projects, returnFocusRef, skil
 
     const updateLabels = () => {
       const bounds = host.getBoundingClientRect();
-      const overlaps = (rect, x, y) => (
-        x + 58 > rect.left &&
-        x - 58 < rect.right &&
-        y + 18 > rect.top &&
-        y - 18 < rect.bottom
+      const intersects = (first, second) => (
+        first.left < second.right &&
+        first.right > second.left &&
+        first.top < second.bottom &&
+        first.bottom > second.top
       );
       world.updateMatrixWorld(true);
       camera.updateMatrixWorld();
-      sectors.forEach((sector, index) => {
-        const label = labelRefs.current[index];
+      planetGroup.getWorldPosition(worldPosition);
+      projectedPosition.copy(worldPosition).project(camera);
+      const planetX = bounds.left + (projectedPosition.x * 0.5 + 0.5) * bounds.width;
+      const planetY = bounds.top + (-projectedPosition.y * 0.5 + 0.5) * bounds.height;
+      const destinations = sectors.map((sector, index) => {
         const node = interactiveNodes[index];
-        if (!label || !node) return;
         node.getWorldPosition(worldPosition);
-        const inFront = worldPosition.z > 0.15;
         projectedPosition.copy(worldPosition).project(camera);
-        const onScreen = Math.abs(projectedPosition.x) < 0.98 &&
-          Math.abs(projectedPosition.y) < 0.98 &&
-          projectedPosition.z > -1 &&
-          projectedPosition.z < 1;
-        const labelX = bounds.left + (projectedPosition.x * 0.5 + 0.5) * bounds.width;
-        const labelY = bounds.top + (-projectedPosition.y * 0.5 + 0.5) * bounds.height;
-        const isVisible = inFront &&
-          onScreen &&
-          labelX > bounds.left + 58 &&
-          labelX < bounds.right - 58 &&
-          labelY > bounds.top + 32 &&
-          labelY < bounds.bottom - 32 &&
-          !labelObstructionBounds.some((rect) => overlaps(rect, labelX, labelY));
-        label.style.left = `${labelX}px`;
-        label.style.top = `${labelY}px`;
+        const x = bounds.left + (projectedPosition.x * 0.5 + 0.5) * bounds.width;
+        const y = bounds.top + (-projectedPosition.y * 0.5 + 0.5) * bounds.height;
+        const compactViewport = bounds.width <= 620;
+        const scale = [1.1, 1.2, 1.24, 1.32, 1.16, 1.28, 1.22][index];
+        const radius = Math.max(
+          compactViewport ? 45 : 72,
+          Math.min(compactViewport ? 70 : 112, Math.min(bounds.width, bounds.height) * 0.105 * scale),
+        );
+        return {
+          sector,
+          index,
+          x,
+          y,
+          radius,
+          inFront: worldPosition.z > 0.15,
+          onScreen: Math.abs(projectedPosition.x) < 0.98 &&
+            Math.abs(projectedPosition.y) < 0.98 &&
+            projectedPosition.z > -1 &&
+            projectedPosition.z < 1,
+          rect: { left: x - radius, right: x + radius, top: y - radius, bottom: y + radius },
+        };
+      });
+      const visibleLandmarks = destinations.filter(({ inFront, onScreen }) => inFront && onScreen);
+      const placedLabels = [];
+
+      destinations.forEach((destination) => {
+        const { sector, index, x, y, radius, inFront, onScreen } = destination;
+        const label = labelRefs.current[index];
+        if (!label) return;
+
+        let labelRect = null;
+        if (inFront && onScreen) {
+          const halfWidth = label.offsetWidth / 2;
+          const halfHeight = label.offsetHeight / 2;
+          const outwardX = x - planetX;
+          const outwardY = y - planetY;
+          const outwardLength = Math.hypot(outwardX, outwardY) || 1;
+          const radialX = outwardX / outwardLength;
+          const radialY = outwardY / outwardLength;
+          const directions = [
+            [radialX, radialY],
+            [radialY, -radialX],
+            [-radialY, radialX],
+            [-radialX, -radialY],
+            [1, 0],
+            [-1, 0],
+            [0, 1],
+            [0, -1],
+          ].sort((first, second) => (
+            second[0] * radialX + second[1] * radialY -
+            (first[0] * radialX + first[1] * radialY)
+          ));
+
+          for (const [directionX, directionY] of directions) {
+            const separation = (radius + 10) * (Math.abs(directionX) + Math.abs(directionY)) +
+              halfWidth * Math.abs(directionX) +
+              halfHeight * Math.abs(directionY);
+            for (const distanceScale of [1, 1.25, 1.55]) {
+              const labelX = x + directionX * separation * distanceScale;
+              const labelY = y + directionY * separation * distanceScale;
+              const candidate = {
+                left: labelX - halfWidth,
+                right: labelX + halfWidth,
+                top: labelY - halfHeight,
+                bottom: labelY + halfHeight,
+              };
+              const withinViewport = candidate.left >= bounds.left + 8 &&
+                candidate.right <= bounds.right - 8 &&
+                candidate.top >= bounds.top + 36 &&
+                candidate.bottom <= bounds.bottom - 8;
+              const blockedByLandmark = visibleLandmarks.some((landmark) => (
+                intersects(candidate, landmark.rect)
+              ));
+              const blockedByInterface = labelObstructionBounds.some((rect) => (
+                intersects(candidate, rect)
+              ));
+              const blockedByLabel = placedLabels.some((rect) => intersects(candidate, rect));
+              if (withinViewport && !blockedByLandmark && !blockedByInterface && !blockedByLabel) {
+                label.style.left = `${labelX}px`;
+                label.style.top = `${labelY}px`;
+                labelRect = candidate;
+                break;
+              }
+            }
+            if (labelRect) break;
+          }
+        }
+
+        const isVisible = Boolean(labelRect);
         label.style.opacity = isVisible ? "1" : "0";
         label.style.visibility = isVisible ? "visible" : "hidden";
         label.style.pointerEvents = isVisible ? "auto" : "none";
@@ -1043,6 +1115,7 @@ export default function WorldExperience({ onExit, projects, returnFocusRef, skil
         label.setAttribute("aria-hidden", String(!isVisible));
         label.classList.toggle("is-selected", selectedSectionRef.current === sector.id);
         label.classList.toggle("is-hovered", hoveredSectionRef.current === sector.id);
+        if (labelRect) placedLabels.push(labelRect);
       });
     };
 

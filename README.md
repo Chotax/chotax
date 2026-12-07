@@ -47,8 +47,7 @@ Features I built include:
 
 ## CV
 
-- [Download the PDF CV](public/career-assets/Samuel_David_Okenwa_Full-Stack_Developer_CV.pdf)
-- [Download the editable DOCX CV](public/career-assets/Samuel_David_Okenwa_Full-Stack_Developer_CV.docx)
+- [Download the PDF CV](public/career-assets/Samuel_Okenwa_Full_Stack_Developer_CV.pdf)
 
 ## Portfolio Experience
 
