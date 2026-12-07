@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { scrollToSection } from "./scrollToSection";
 
 const GOLDEN_RATIO = (1 + Math.sqrt(5)) / 2;
 const vertices = [
@@ -368,9 +369,7 @@ export default function HeroScene() {
       .sort((first, second) => first.distance - second.distance)[0]?.marker;
 
     const navigateToSection = (sectionId) => {
-      document.getElementById(sectionId)?.scrollIntoView({
-        behavior: reducedMotion ? "auto" : "smooth",
-      });
+      scrollToSection(sectionId, reducedMotion ? "auto" : "smooth");
     };
 
     const updatePointer = (event) => {

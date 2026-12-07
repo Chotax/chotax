@@ -4,6 +4,7 @@ import DramaxhubCaseStudy from "./DramaxhubCaseStudy";
 import "./App.css";
 
 const LazyHeroScene = lazy(() => import("./HeroScene.jsx"));
+const LazyWorldExperience = lazy(() => import("./WorldExperience.jsx"));
 
 /** Reusable icons loaded from the public SVG sprite. */
 function SpriteIcon({ name, size = 18, className, title }) {
@@ -183,6 +184,7 @@ function FeaturedProjectPreview({ gallery, projectName, projectNumber }) {
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
+  const [worldOpen, setWorldOpen] = useState(false);
   const [repositories, setRepositories] = useState([]);
   const [repositoriesLoading, setRepositoriesLoading] = useState(true);
   const [repositoriesError, setRepositoriesError] = useState(false);
@@ -281,12 +283,34 @@ function App() {
     card.style.setProperty("--tilt-y", "0deg");
   };
 
+  const allProjects = [
+    ...projects,
+    ...repositories.map((repository, index) => ({
+      number: String(projects.length + index + 1).padStart(2, "0"),
+      name: repository.name,
+      category: repository.language
+        ? `${repository.language} repository`
+        : "Software engineering",
+      description: repository.description || "Public source code repository.",
+      tags: [...new Set([repository.language, ...repository.topics].filter(Boolean))].slice(0, 4),
+      status: "Public GitHub repository",
+      url: repository.htmlUrl,
+      linkLabel: "View repository",
+      liveUrl: repository.homepage,
+      liveLinkLabel: "Visit website",
+      gallery: repository.gallery,
+      repository: true,
+      id: repository.id,
+    })),
+  ];
+
   if (window.location.pathname.replace(/\/$/, "") === "/projects/dramaxhub") {
     return <DramaxhubCaseStudy />;
   }
 
   return (
-    <main>
+    <>
+    <main inert={worldOpen || undefined}>
       <a className="skip-link" href="#home">Skip to main content</a>
       <header className="navbar">
         <a href="#home" className="brand" onClick={closeMenu}>
@@ -359,6 +383,14 @@ function App() {
             <a href="#projects" className="button-primary">
               Explore my work <SpriteIcon name="arrow-up-right" size={18} />
             </a>
+            <button
+              className="button-world"
+              type="button"
+              onClick={() => setWorldOpen(true)}
+            >
+              <SpriteIcon name="sparkles" size={17} />
+              Enter 3D world
+            </button>
             <a href="#experience" className="button-secondary">
               View my experience
             </a>
@@ -597,26 +629,7 @@ function App() {
         </div>
 
         <div className="projects-grid">
-          {[
-            ...projects,
-            ...repositories.map((repository, index) => ({
-              number: String(projects.length + index + 1).padStart(2, "0"),
-              name: repository.name,
-              category: repository.language
-                ? `${repository.language} repository`
-                : "Software engineering",
-              description: repository.description || "Public source code repository.",
-              tags: [...new Set([repository.language, ...repository.topics].filter(Boolean))].slice(0, 4),
-              status: "Public GitHub repository",
-              url: repository.htmlUrl,
-              linkLabel: "View repository",
-              liveUrl: repository.homepage,
-              liveLinkLabel: "Visit website",
-              gallery: repository.gallery,
-              repository: true,
-              id: repository.id,
-            })),
-          ].map((project) => (
+          {allProjects.map((project) => (
             <article
               className={`project-card ${project.gallery ? "project-card-featured" : ""}`}
               key={project.repository ? project.id : project.number}
@@ -738,6 +751,16 @@ function App() {
         <span className="copyright">© {new Date().getFullYear()} Samuel David Okenwa · CHOTAX. All rights reserved.</span>
       </footer>
     </main>
+    {worldOpen ? (
+      <Suspense fallback={<div className="world-loading" role="status">Opening the 3D world…</div>}>
+        <LazyWorldExperience
+          onExit={() => setWorldOpen(false)}
+          projects={allProjects}
+          skills={skills}
+        />
+      </Suspense>
+    ) : null}
+    </>
   );
 }
 
