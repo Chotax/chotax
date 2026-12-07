@@ -532,6 +532,7 @@ button:focus-visible {
   align-items: center;
   gap: 9px;
   color: #c8d8ef;
+  pointer-events: none;
 }
 
 .hero-scene-brand {

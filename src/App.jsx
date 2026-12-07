@@ -396,7 +396,12 @@ function App() {
         <div className="hero-visual">
           <div className="hero-orbit hero-orbit-one" aria-hidden="true" />
           <div className="hero-orbit hero-orbit-two" aria-hidden="true" />
-          <div className="hero-art-frame hero-scene-frame">
+          <div
+            className="hero-art-frame hero-scene-frame"
+            role="group"
+            tabIndex={0}
+            aria-label="Interactive 3D map of portfolio sections. Drag to rotate, click a glowing node to jump to that section, or use arrow keys and number keys one through seven."
+          >
             <Suspense fallback={<HeroSceneFallback />}>
               <LazyHeroScene />
             </Suspense>
@@ -404,7 +409,7 @@ function App() {
               <SpriteIcon name="chotax-mark" size={31} />
               <span>CHOTAX / FULL-STACK ENGINEERING</span>
             </div>
-            <span className="hero-scene-hint" aria-hidden="true">MOVE OR DRAG TO ORBIT</span>
+            <span className="hero-scene-hint" aria-hidden="true">DRAG TO ROTATE · TAP A NODE TO JUMP</span>
           </div>
           <div className="floating-label label-top">
             <span className="floating-label-mark">01</span>

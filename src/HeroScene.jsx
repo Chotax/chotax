@@ -34,16 +34,27 @@ const edges = [...new Set(
   ].map(([first, second]) => [Math.min(first, second), Math.max(first, second)].join(":"))),
 )].map((edge) => edge.split(":").map(Number));
 
+const sectionNodes = [
+  { id: "home", label: "Home", vertex: 5, color: "#77d2ff" },
+  { id: "about", label: "About", vertex: 0, color: "#b99aff" },
+  { id: "experience", label: "Experience", vertex: 1, color: "#72e2c0" },
+  { id: "services", label: "Services", vertex: 4, color: "#ffc978" },
+  { id: "skills", label: "Skills", vertex: 9, color: "#ff91c8" },
+  { id: "projects", label: "Projects", vertex: 2, color: "#91aaff" },
+  { id: "contact", label: "Contact", vertex: 3, color: "#d1e87c" },
+];
+
 export default function HeroScene() {
   const canvasRef = useRef(null);
   const frameRef = useRef(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const frame = frameRef.current;
+    const scene = frameRef.current;
+    const frame = scene?.parentElement;
     const context = canvas?.getContext("2d", { alpha: true });
 
-    if (!canvas || !frame || !context) return undefined;
+    if (!canvas || !scene || !frame || !context) return undefined;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const compactPointer = window.matchMedia("(pointer: coarse)").matches;
@@ -51,6 +62,13 @@ export default function HeroScene() {
     const pointerCurrent = { x: 0, y: 0 };
     const pointerPosition = { x: 0, y: 0 };
     const burst = { x: 0, y: 0, startedAt: -Infinity };
+    const rotation = { x: -0.12, y: 0.18 };
+    const angularVelocity = { x: 0, y: 0 };
+    const lastPointer = { x: 0, y: 0 };
+    const pointerDown = { x: 0, y: 0 };
+    let markerPositions = [];
+    let activePointerId = null;
+    let dragged = false;
     let width = 0;
     let height = 0;
     let pixelRatio = 1;
@@ -79,9 +97,8 @@ export default function HeroScene() {
       const centerX = width * 0.5;
       const centerY = height * 0.48;
       const size = Math.min(width, height) * 0.37;
-      const idleRotation = reducedMotion ? 0 : time * 0.00018;
-      const rotateY = idleRotation + pointerCurrent.x * 0.34;
-      const rotateX = idleRotation * 0.72 + pointerCurrent.y * 0.28;
+      const rotateY = rotation.y + pointerCurrent.x * 0.12;
+      const rotateX = rotation.x + pointerCurrent.y * 0.1;
       const cosX = Math.cos(rotateX);
       const sinX = Math.sin(rotateX);
       const cosY = Math.cos(rotateY);
@@ -98,6 +115,20 @@ export default function HeroScene() {
           z: tiltedZ,
         };
       });
+      markerPositions = sectionNodes.map((node) => ({
+        ...node,
+        ...projected[node.vertex],
+      }));
+      const hoveredNodeIndex = pointerInside ? markerPositions.reduce((closestIndex, marker, index) => {
+        if (marker.z < -0.05) return closestIndex;
+        const distance = Math.hypot(marker.x - pointerPosition.x, marker.y - pointerPosition.y);
+        const closest = markerPositions[closestIndex];
+        const closestDistance = closest && closest.z >= -0.05
+          ? Math.hypot(closest.x - pointerPosition.x, closest.y - pointerPosition.y)
+          : Infinity;
+        return distance < 18 && distance < closestDistance ? index : closestIndex;
+      }, -1) : -1;
+      if (!isDragging) frame.style.cursor = hoveredNodeIndex >= 0 ? "pointer" : "grab";
 
       const atmosphere = context.createRadialGradient(
         centerX,
@@ -131,13 +162,13 @@ export default function HeroScene() {
 
       context.save();
       context.translate(centerX, centerY);
-      context.rotate(-0.2 + idleRotation * 0.7);
+      context.rotate(-0.2);
       context.strokeStyle = "rgba(114, 173, 255, 0.24)";
       context.lineWidth = 1;
       context.beginPath();
       context.ellipse(0, 0, size * 1.42, size * 0.46, 0, 0, Math.PI * 2);
       context.stroke();
-      context.rotate(0.65 + idleRotation * -0.5);
+      context.rotate(0.65);
       context.strokeStyle = "rgba(183, 142, 255, 0.16)";
       context.beginPath();
       context.ellipse(0, 0, size * 1.37, size * 0.43, 0, 0, Math.PI * 2);
@@ -206,6 +237,42 @@ export default function HeroScene() {
         context.shadowBlur = 0;
       });
 
+      markerPositions.forEach((marker, index) => {
+        const isHovered = index === hoveredNodeIndex;
+        const opacity = marker.z > 0 ? 1 : 0.34;
+        context.globalAlpha = opacity;
+        context.beginPath();
+        context.arc(marker.x, marker.y, isHovered ? 8 : 5.5, 0, Math.PI * 2);
+        context.strokeStyle = marker.color;
+        context.lineWidth = isHovered ? 1.5 : 1;
+        context.shadowBlur = isHovered ? 17 : 10;
+        context.shadowColor = marker.color;
+        context.stroke();
+        context.beginPath();
+        context.arc(marker.x, marker.y, isHovered ? 3.2 : 2.4, 0, Math.PI * 2);
+        context.fillStyle = "#f3f8ff";
+        context.fill();
+        context.shadowBlur = 0;
+        context.globalAlpha = 1;
+
+        if (isHovered) {
+          context.font = "600 10px Inter, sans-serif";
+          const labelWidth = context.measureText(marker.label).width + 16;
+          const labelX = marker.x + labelWidth + 18 > width
+            ? marker.x - labelWidth - 12
+            : marker.x + 12;
+          const labelY = Math.max(14, Math.min(height - 12, marker.y - 7));
+          context.fillStyle = "rgba(8, 13, 23, 0.9)";
+          context.fillRect(labelX, labelY - 10, labelWidth, 20);
+          context.strokeStyle = `${marker.color}88`;
+          context.lineWidth = 1;
+          context.strokeRect(labelX, labelY - 10, labelWidth, 20);
+          context.fillStyle = "#f2f5fb";
+          context.textBaseline = "middle";
+          context.fillText(marker.label, labelX + 8, labelY);
+        }
+      });
+
       if (pointerInside) {
         const pointerX = centerX + pointerCurrent.x * width * 0.5;
         const pointerY = centerY + pointerCurrent.y * height * 0.5;
@@ -261,6 +328,17 @@ export default function HeroScene() {
         lastFrameTime = time;
         pointerCurrent.x += (pointerTarget.x - pointerCurrent.x) * 0.055;
         pointerCurrent.y += (pointerTarget.y - pointerCurrent.y) * 0.055;
+        if (!isDragging) {
+          rotation.x = Math.max(
+            -Math.PI * 0.48,
+            Math.min(Math.PI * 0.48, rotation.x + angularVelocity.x),
+          );
+          rotation.y += angularVelocity.y;
+          angularVelocity.x *= 0.94;
+          angularVelocity.y *= 0.94;
+          if (Math.abs(angularVelocity.x) < 0.0001) angularVelocity.x = 0;
+          if (Math.abs(angularVelocity.y) < 0.0001) angularVelocity.y = 0;
+        }
         draw(time);
       }
       frameId = window.requestAnimationFrame(animate);
@@ -272,8 +350,48 @@ export default function HeroScene() {
       }
     };
 
+    const renderForInput = () => {
+      if (reducedMotion) {
+        pointerCurrent.x = pointerTarget.x;
+        pointerCurrent.y = pointerTarget.y;
+        draw(performance.now());
+      }
+    };
+
+    const findNodeAt = (x, y) => markerPositions
+      .filter((marker) => marker.z >= -0.05)
+      .map((marker) => ({
+        marker,
+        distance: Math.hypot(marker.x - x, marker.y - y),
+      }))
+      .filter(({ distance }) => distance <= 18)
+      .sort((first, second) => first.distance - second.distance)[0]?.marker;
+
+    const navigateToSection = (sectionId) => {
+      document.getElementById(sectionId)?.scrollIntoView({
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
+    };
+
     const updatePointer = (event) => {
-      if (event.pointerType !== "mouse" && !isDragging) return;
+      if (isDragging && event.pointerId !== activePointerId) return;
+      if (!isDragging && event.pointerType !== "mouse") return;
+      if (isDragging) {
+        const deltaX = event.clientX - lastPointer.x;
+        const deltaY = event.clientY - lastPointer.y;
+        if (Math.hypot(event.clientX - pointerDown.x, event.clientY - pointerDown.y) > 8) {
+          dragged = true;
+        }
+        rotation.x = Math.max(
+          -Math.PI * 0.48,
+          Math.min(Math.PI * 0.48, rotation.x + deltaY * 0.008),
+        );
+        rotation.y += deltaX * 0.008;
+        angularVelocity.x = deltaY * 0.00065;
+        angularVelocity.y = deltaX * 0.00065;
+        lastPointer.x = event.clientX;
+        lastPointer.y = event.clientY;
+      }
       const bounds = frame.getBoundingClientRect();
       pointerPosition.x = event.clientX - bounds.left;
       pointerPosition.y = event.clientY - bounds.top;
@@ -284,24 +402,70 @@ export default function HeroScene() {
       frame.style.setProperty("--scene-light-y", `${(pointerPosition.y / bounds.height) * 100}%`);
       frame.style.setProperty("--scene-tilt-x", `${-pointerTarget.y * 3}deg`);
       frame.style.setProperty("--scene-tilt-y", `${pointerTarget.x * 3}deg`);
+      renderForInput();
     };
 
     const onPointerDown = (event) => {
-      if (event.pointerType === "touch" || event.pointerType === "pen") {
-        isDragging = true;
-      }
+      if (event.button !== 0 || !event.isPrimary) return;
+      isDragging = true;
+      activePointerId = event.pointerId;
+      dragged = false;
+      pointerDown.x = event.clientX;
+      pointerDown.y = event.clientY;
+      lastPointer.x = event.clientX;
+      lastPointer.y = event.clientY;
+      angularVelocity.x = 0;
+      angularVelocity.y = 0;
+      frame.setPointerCapture(event.pointerId);
       updatePointer(event);
-      burst.x = pointerPosition.x;
-      burst.y = pointerPosition.y;
-      burst.startedAt = performance.now();
+      frame.style.cursor = "grabbing";
     };
 
-    const onPointerUp = () => {
+    const onPointerUp = (event) => {
+      if (event.pointerId !== activePointerId) return;
+      const bounds = frame.getBoundingClientRect();
+      const localX = event.clientX - bounds.left;
+      const localY = event.clientY - bounds.top;
+      const didDrag = dragged ||
+        Math.hypot(event.clientX - pointerDown.x, event.clientY - pointerDown.y) > 8;
       isDragging = false;
+      activePointerId = null;
+      if (!didDrag) {
+        const targetNode = findNodeAt(localX, localY);
+        if (targetNode) navigateToSection(targetNode.id);
+        if (!reducedMotion) {
+          burst.x = localX;
+          burst.y = localY;
+          burst.startedAt = performance.now();
+        }
+      }
+      frame.style.cursor = "grab";
+      if (frame.hasPointerCapture(event.pointerId)) {
+        frame.releasePointerCapture(event.pointerId);
+      }
+      if (localX < 0 || localY < 0 || localX > bounds.width || localY > bounds.height) {
+        pointerInside = false;
+        pointerTarget.x = 0;
+        pointerTarget.y = 0;
+        frame.style.setProperty("--scene-light-x", "50%");
+        frame.style.setProperty("--scene-light-y", "50%");
+        frame.style.setProperty("--scene-tilt-x", "0deg");
+        frame.style.setProperty("--scene-tilt-y", "0deg");
+      }
+      renderForInput();
+    };
+
+    const onPointerCancel = (event) => {
+      if (event.pointerId !== activePointerId) return;
+      isDragging = false;
+      activePointerId = null;
+      angularVelocity.x = 0;
+      angularVelocity.y = 0;
+      frame.style.cursor = "grab";
     };
 
     const onPointerLeave = () => {
-      isDragging = false;
+      if (isDragging) return;
       pointerInside = false;
       pointerTarget.x = 0;
       pointerTarget.y = 0;
@@ -309,6 +473,22 @@ export default function HeroScene() {
       frame.style.setProperty("--scene-light-y", "50%");
       frame.style.setProperty("--scene-tilt-x", "0deg");
       frame.style.setProperty("--scene-tilt-y", "0deg");
+      renderForInput();
+    };
+
+    const onKeyDown = (event) => {
+      const rotationStep = 0.28;
+      if (event.key === "ArrowLeft") rotation.y -= rotationStep;
+      else if (event.key === "ArrowRight") rotation.y += rotationStep;
+      else if (event.key === "ArrowUp") rotation.x = Math.max(-Math.PI * 0.48, rotation.x - rotationStep);
+      else if (event.key === "ArrowDown") rotation.x = Math.min(Math.PI * 0.48, rotation.x + rotationStep);
+      else if (/^[1-7]$/.test(event.key)) {
+        navigateToSection(sectionNodes[Number(event.key) - 1].id);
+      } else {
+        return;
+      }
+      event.preventDefault();
+      renderForInput();
     };
 
     const onVisibilityChange = () => {
@@ -326,8 +506,9 @@ export default function HeroScene() {
     frame.addEventListener("pointermove", updatePointer);
     frame.addEventListener("pointerdown", onPointerDown);
     frame.addEventListener("pointerup", onPointerUp);
-    frame.addEventListener("pointercancel", onPointerUp);
+    frame.addEventListener("pointercancel", onPointerCancel);
     frame.addEventListener("pointerleave", onPointerLeave);
+    frame.addEventListener("keydown", onKeyDown);
     document.addEventListener("visibilitychange", onVisibilityChange);
 
     const intersectionObserver = "IntersectionObserver" in window
@@ -352,8 +533,9 @@ export default function HeroScene() {
       frame.removeEventListener("pointermove", updatePointer);
       frame.removeEventListener("pointerdown", onPointerDown);
       frame.removeEventListener("pointerup", onPointerUp);
-      frame.removeEventListener("pointercancel", onPointerUp);
+      frame.removeEventListener("pointercancel", onPointerCancel);
       frame.removeEventListener("pointerleave", onPointerLeave);
+      frame.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       if (frameId) window.cancelAnimationFrame(frameId);
     };
