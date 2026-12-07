@@ -899,6 +899,12 @@
   letter-spacing: 0.2em;
 }
 
+.world-nav-title b {
+  float: right;
+  color: #73bfff;
+  font-weight: 800;
+}
+
 .world-sector-list {
   display: flex;
   justify-content: space-between;

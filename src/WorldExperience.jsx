@@ -663,6 +663,27 @@ export default function WorldExperience({ onExit, projects, returnFocusRef, skil
         return;
       }
 
+      if (/^[1-7]$/.test(event.key)) {
+        event.preventDefault();
+        const sectionId = sectors[Number(event.key) - 1].id;
+        selectedSectionRef.current = sectionId;
+        setSelectedSection(sectionId);
+        focusDestinationRef.current?.(sectionId);
+        return;
+      }
+
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        const currentIndex = sectors.findIndex((sector) => sector.id === selectedSectionRef.current);
+        const direction = event.key === "ArrowRight" ? 1 : -1;
+        const nextIndex = (currentIndex + direction + sectors.length) % sectors.length;
+        const sectionId = sectors[nextIndex].id;
+        selectedSectionRef.current = sectionId;
+        setSelectedSection(sectionId);
+        focusDestinationRef.current?.(sectionId);
+        return;
+      }
+
       if (event.key === "Tab") {
         const focusableElements = [...(dialogRef.current?.querySelectorAll(
           'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
@@ -1233,7 +1254,7 @@ export default function WorldExperience({ onExit, projects, returnFocusRef, skil
 
       <div className="world-bottom">
         <nav className="world-sector-nav" aria-label="Choose a portfolio destination">
-          <span className="world-nav-title">EXPLORE THE PORTFOLIO</span>
+          <span className="world-nav-title">EXPLORE THE PORTFOLIO <b aria-hidden="true">/ 1–7</b></span>
           <div className="world-sector-list">
             {sectors.map((sector, index) => (
               <button

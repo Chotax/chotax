@@ -404,6 +404,10 @@ function App() {
 
       <section className="hero section-container" id="home" data-story="arrival">
         <div className="hero-content">
+          <div className="hero-edition" aria-label="CHOTAX portfolio edition">
+            <span>CHOTAX</span>
+            <span>PORTFOLIO / 2026</span>
+          </div>
           <div className="availability">
             <span className="availability-dot" />
             CORE DEVELOPER · DRAMAXHUB ENTERPRISE

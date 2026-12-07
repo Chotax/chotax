@@ -261,6 +261,25 @@ main > section[data-story="contact"] {
   animation: rise-in 0.75s both;
 }
 
+.hero-edition {
+  width: 100%;
+  max-width: 530px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid rgba(165, 187, 222, 0.13);
+  color: #7f90a8;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+}
+
+.hero-edition span:first-child {
+  color: #dbe8fb;
+}
+
 .availability,
 .eyebrow {
   font-size: 10px;
@@ -2078,6 +2097,10 @@ html.motion-ready [data-reveal].is-visible.project-card:hover {
   .hero {
     padding-top: 116px;
     gap: 32px;
+  }
+
+  .hero-edition {
+    max-width: none;
   }
 
   .availability {
