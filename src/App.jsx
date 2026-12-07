@@ -185,12 +185,24 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
   const [worldOpen, setWorldOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const [repositories, setRepositories] = useState([]);
   const [repositoriesLoading, setRepositoriesLoading] = useState(true);
   const [repositoriesError, setRepositoriesError] = useState(false);
   const [repositoriesStale, setRepositoriesStale] = useState(false);
 
   const closeMenu = () => setMenuOpen(false);
+
+  useEffect(() => {
+    const updateScrollState = () => {
+      const nextState = window.scrollY > 24;
+      setIsScrolled((currentState) => currentState === nextState ? currentState : nextState);
+    };
+
+    updateScrollState();
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    return () => window.removeEventListener("scroll", updateScrollState);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -228,40 +240,62 @@ function App() {
 
   useEffect(() => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduceMotion || !("IntersectionObserver" in window)) return undefined;
+    const supportsIntersectionObserver = "IntersectionObserver" in window;
+    let revealObserver;
+    let sectionObserver;
+    let updateActiveSection;
+    const sections = [...document.querySelectorAll("main > section[id]")];
 
-    document.documentElement.classList.add("motion-ready");
-    const revealObserver = new IntersectionObserver(
-      (entries, observer) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          }
+    if (supportsIntersectionObserver) {
+      if (!reduceMotion) {
+        document.documentElement.classList.add("motion-ready");
+        revealObserver = new IntersectionObserver(
+          (entries, observer) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: "0px 0px -36px 0px" },
+        );
+        document.querySelectorAll("[data-reveal]").forEach((element) => {
+          revealObserver.observe(element);
         });
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -36px 0px" },
-    );
-    document.querySelectorAll("[data-reveal]").forEach((element) => {
-      revealObserver.observe(element);
-    });
+      }
 
-    const sectionObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setActiveSection(entry.target.id);
-        });
-      },
-      { rootMargin: "-28% 0px -62% 0px", threshold: 0 },
-    );
-    document.querySelectorAll("main > section[id]").forEach((section) => {
-      sectionObserver.observe(section);
-    });
+      sectionObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) setActiveSection(entry.target.id);
+          });
+        },
+        { rootMargin: "-28% 0px -62% 0px", threshold: 0 },
+      );
+      sections.forEach((section) => sectionObserver.observe(section));
+    } else {
+      updateActiveSection = () => {
+        const activeId = sections.reduce((active, section) => (
+          section.getBoundingClientRect().top <= window.innerHeight * 0.38
+            ? section.id
+            : active
+        ), "home");
+        setActiveSection((current) => current === activeId ? current : activeId);
+      };
+      window.addEventListener("scroll", updateActiveSection, { passive: true });
+      window.addEventListener("resize", updateActiveSection);
+      updateActiveSection();
+    }
 
     return () => {
-      revealObserver.disconnect();
-      sectionObserver.disconnect();
-      document.documentElement.classList.remove("motion-ready");
+      revealObserver?.disconnect();
+      sectionObserver?.disconnect();
+      if (!reduceMotion) document.documentElement.classList.remove("motion-ready");
+      if (!supportsIntersectionObserver) {
+        window.removeEventListener("scroll", updateActiveSection);
+        window.removeEventListener("resize", updateActiveSection);
+      }
     };
   }, []);
 
@@ -312,13 +346,19 @@ function App() {
     <>
     <main inert={worldOpen || undefined}>
       <a className="skip-link" href="#home">Skip to main content</a>
-      <header className="navbar">
+      <header
+        className={`navbar${isScrolled ? " is-scrolled" : ""}${menuOpen ? " is-open" : ""}`}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") closeMenu();
+        }}
+      >
         <a href="#home" className="brand" onClick={closeMenu}>
           <SpriteIcon name="chotax-mark" size={35} className="brand-mark" />
           <span className="brand-wordmark">CHOTAX</span>
         </a>
 
         <button
+          type="button"
           className="mobile-menu"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label={menuOpen ? "Close navigation" : "Open navigation"}
@@ -355,7 +395,7 @@ function App() {
         </nav>
       </header>
 
-      <section className="hero section-container" id="home">
+      <section className="hero section-container" id="home" data-story="arrival">
         <div className="hero-content">
           <div className="availability">
             <span className="availability-dot" />
@@ -391,9 +431,6 @@ function App() {
               <SpriteIcon name="sparkles" size={17} />
               Enter 3D world
             </button>
-            <a href="#experience" className="button-secondary">
-              View my experience
-            </a>
             <a href="#contact" className="hero-contact-link">Contact me</a>
           </div>
 
@@ -458,20 +495,20 @@ function App() {
         </a>
       </section>
 
-      <section className="about section-container" id="about">
-        <div className="section-heading" data-reveal>
+      <section className="about section-container" id="about" data-story="origin">
+        <div className="section-heading" data-reveal="heading">
           <p className="eyebrow">01 / A LITTLE ABOUT ME</p>
           <h2>Technology should make the <span>ambitious possible.</span></h2>
         </div>
 
         <div className="about-grid">
-          <div data-reveal>
+          <div data-reveal="from-left">
             <p className="about-statement">
               I care about building things that are useful, considered and
               genuinely enjoyable to use.
             </p>
           </div>
-          <div className="about-details" data-reveal>
+          <div className="about-details" data-reveal="from-right">
             <p>
               I’m a software developer working across interface design,
               frontend and backend development. I enjoy taking a project from
@@ -486,10 +523,15 @@ function App() {
             </a>
           </div>
         </div>
+        <ul className="about-principles" aria-label="How I approach engineering" data-reveal="depth">
+          <li><span>01</span>Understand the problem</li>
+          <li><span>02</span>Make the experience clear</li>
+          <li><span>03</span>Build with care</li>
+        </ul>
       </section>
 
-      <section className="experience section-container" id="experience">
-        <div className="section-heading" data-reveal>
+      <section className="experience section-container" id="experience" data-story="trajectory">
+        <div className="section-heading" data-reveal="heading">
           <p className="eyebrow">02 / EXPERIENCE</p>
           <h2>Good work comes from getting involved.</h2>
           <p className="section-subtitle">
@@ -498,7 +540,7 @@ function App() {
         </div>
 
         <div className="experience-list">
-          <article className="experience-card" data-reveal>
+          <article className="experience-card" data-reveal="from-left">
             <div className="experience-meta">
               <span>May 2026 — Present</span>
               <span className="experience-current">Current</span>
@@ -518,7 +560,7 @@ function App() {
             </div>
           </article>
 
-          <article className="experience-card" data-reveal>
+          <article className="experience-card" data-reveal="from-right">
             <div className="experience-meta">
               <span>June 2023 — June 2026</span>
             </div>
@@ -539,8 +581,8 @@ function App() {
         </div>
       </section>
 
-      <section className="services section-container" id="services">
-        <div className="section-heading" data-reveal>
+      <section className="services section-container" id="services" data-story="capabilities">
+        <div className="section-heading" data-reveal="heading">
           <p className="eyebrow">03 / HOW I CAN HELP</p>
           <h2>From first sketch to final build.</h2>
           <p className="section-subtitle">
@@ -549,21 +591,21 @@ function App() {
           </p>
         </div>
         <div className="services-grid">
-          <article className="service-card" data-reveal>
+          <article className="service-card" data-reveal="depth">
             <span className="service-number">01</span>
             <SpriteIcon name="layers" size={23} className="service-icon" />
             <h3>Web experiences</h3>
             <p>Responsive websites that make your product, service or story easy to explore.</p>
             <span className="service-footer">DESIGN · FRONTEND</span>
           </article>
-          <article className="service-card" data-reveal>
+          <article className="service-card" data-reveal="depth">
             <span className="service-number">02</span>
             <SpriteIcon name="code" size={23} className="service-icon" />
             <h3>Product development</h3>
             <p>Practical application features built with attention to usability and detail.</p>
             <span className="service-footer">REACT · JAVASCRIPT</span>
           </article>
-          <article className="service-card" data-reveal>
+          <article className="service-card" data-reveal="depth">
             <span className="service-number">03</span>
             <SpriteIcon name="globe" size={23} className="service-icon" />
             <h3>Connected systems</h3>
@@ -573,8 +615,8 @@ function App() {
         </div>
       </section>
 
-      <section className="skills section-container" id="skills">
-        <div className="section-heading" data-reveal>
+      <section className="skills section-container" id="skills" data-story="toolkit">
+        <div className="section-heading" data-reveal="heading">
           <p className="eyebrow">04 / TOOLKIT</p>
           <h2>Tools I use to bring ideas to life.</h2>
           <p className="section-subtitle">
@@ -590,7 +632,7 @@ function App() {
           {skills.map((skill) => {
             const SkillIcon = skill.icon;
             return (
-              <article className="skill-card" key={skill.name} data-reveal>
+              <article className="skill-card" key={skill.name} data-reveal="depth">
                 <div className="skill-icon">
                   {typeof SkillIcon === "string" ? (
                     <SpriteIcon name={SkillIcon} size={23} />
@@ -609,8 +651,8 @@ function App() {
         </div>
       </section>
 
-      <section className="projects section-container" id="projects">
-        <div className="section-heading project-heading" data-reveal>
+      <section className="projects section-container" id="projects" data-story="work">
+        <div className="section-heading project-heading" data-reveal="from-left">
           <div>
             <p className="eyebrow">05 / SELECTED WORK</p>
               <h2>A few things I've helped build.</h2>
@@ -633,7 +675,7 @@ function App() {
             <article
               className={`project-card ${project.gallery ? "project-card-featured" : ""}`}
               key={project.repository ? project.id : project.number}
-              data-reveal={project.repository ? undefined : true}
+              data-reveal={project.repository ? undefined : "depth"}
               onPointerMove={handleProjectPointerMove}
               onPointerLeave={resetProjectPointer}
             >
@@ -716,8 +758,8 @@ function App() {
         </div>
       </section>
 
-      <section className="contact section-container" id="contact">
-        <div className="contact-panel" data-reveal>
+      <section className="contact section-container" id="contact" data-story="contact">
+        <div className="contact-panel" data-reveal="depth">
           <p className="eyebrow">06 / LET'S CONNECT</p>
           <h2>Have a good idea?<br /><span>Let's make it real.</span></h2>
           <p>
@@ -752,7 +794,13 @@ function App() {
       </footer>
     </main>
     {worldOpen ? (
-      <Suspense fallback={<div className="world-loading" role="status">Opening the 3D world…</div>}>
+      <Suspense fallback={(
+        <div className="world-loading" role="status">
+          <span className="world-loading-orbit" aria-hidden="true" />
+          <span className="world-loading-title">CHOTAX <strong>UNIVERSE</strong></span>
+          <span className="world-loading-message">Preparing your world…</span>
+        </div>
+      )}>
         <LazyWorldExperience
           onExit={() => setWorldOpen(false)}
           projects={allProjects}

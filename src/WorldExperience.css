@@ -19,10 +19,55 @@
 .world-loading {
   display: grid;
   place-items: center;
+  align-content: center;
+  gap: 12px;
   color: #b8d9ff;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.12em;
+}
+
+.world-loading-orbit {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(114, 198, 255, 0.32);
+  border-radius: 50%;
+  animation: world-loading-spin 3s linear infinite;
+}
+
+.world-loading-orbit::before,
+.world-loading-orbit::after {
+  position: absolute;
+  inset: 7px -5px;
+  border: 1px solid rgba(114, 198, 255, 0.72);
+  border-radius: 50%;
+  content: "";
+  transform: rotate(58deg);
+}
+
+.world-loading-orbit::after {
+  inset: 16px;
+  border: 0;
+  background: #a7e8ff;
+  box-shadow: 0 0 14px #59caff;
+}
+
+.world-loading-title {
+  font-size: 0.78rem;
+  letter-spacing: 0.24em;
+}
+
+.world-loading-title strong {
+  color: #8bdcff;
+  font-weight: 600;
+}
+
+.world-loading-message {
+  color: rgba(209, 224, 255, 0.62);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
 }
 
 .world-scene-host {
@@ -863,6 +908,10 @@
   }
 }
 
+@keyframes world-loading-spin {
+  to { transform: rotate(360deg); }
+}
+
 @keyframes world-text-arrive {
   from {
     opacity: 0;
@@ -1044,7 +1093,8 @@
     left: 12px;
     width: auto;
     border-radius: 14px;
-    background: linear-gradient(145deg, rgba(10, 17, 34, 0.82), rgba(7, 11, 24, 0.72));
+    background: linear-gradient(145deg, rgba(10, 17, 34, 0.66), rgba(7, 11, 24, 0.54));
+    backdrop-filter: blur(12px);
   }
 
   .world-kicker {
@@ -1172,12 +1222,16 @@
 
 @media (max-width: 620px) and (max-height: 700px) {
   .world-content-panel {
-    top: clamp(185px, 33vh, 230px);
+    top: clamp(195px, 36vh, 245px);
     bottom: 136px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .world-loading-orbit {
+    animation: none;
+  }
+
   .world-overlay,
   .world-star-dust,
   .world-live-status i,

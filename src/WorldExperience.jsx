@@ -423,7 +423,7 @@ function addNebulae(scene) {
 }
 
 function createStarfield(scene) {
-  const count = window.matchMedia("(pointer: coarse)").matches ? 1400 : 2800;
+  const count = window.matchMedia("(pointer: coarse)").matches ? 900 : 2800;
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
   const color = new THREE.Color();
@@ -459,9 +459,121 @@ function createStarfield(scene) {
   return stars;
 }
 
-function createSectionNodes(world, interactiveNodes) {
+function createDestinationLandmark(world, index, position, color, interactiveObjects) {
+  const landmark = new THREE.Group();
+  landmark.position.copy(position);
+  landmark.quaternion.setFromUnitVectors(
+    new THREE.Vector3(0, 1, 0),
+    position.clone().normalize(),
+  );
+  world.add(landmark);
+
+  const accent = new THREE.MeshStandardMaterial({
+    color,
+    emissive: color,
+    emissiveIntensity: 0.85,
+    metalness: 0.65,
+    roughness: 0.24,
+  });
+  const structure = new THREE.MeshStandardMaterial({
+    color: "#111a2b",
+    emissive: color,
+    emissiveIntensity: 0.14,
+    metalness: 0.82,
+    roughness: 0.28,
+  });
+  accent.userData.baseEmissiveIntensity = accent.emissiveIntensity;
+  structure.userData.baseEmissiveIntensity = structure.emissiveIntensity;
+
+  const addMesh = (geometry, material, coordinates, rotation = [0, 0, 0]) => {
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(...coordinates);
+    mesh.rotation.set(...rotation);
+    mesh.userData.sectionId = sectors[index].id;
+    landmark.add(mesh);
+    interactiveObjects.push(mesh);
+  };
+
+  addMesh(new THREE.CylinderGeometry(0.72, 0.9, 0.16, 8), structure, [0, -0.24, 0]);
+  addMesh(
+    new THREE.TorusGeometry(0.73, 0.018, 8, 48),
+    accent,
+    [0, -0.14, 0],
+    [Math.PI / 2, 0, 0],
+  );
+
+  if (index === 0) {
+    addMesh(new THREE.TorusGeometry(0.57, 0.035, 10, 64), accent, [0, 0.48, 0]);
+    addMesh(new THREE.OctahedronGeometry(0.23, 1), structure, [0, 0.36, 0.02], [0.2, 0.35, 0.2]);
+    addMesh(new THREE.BoxGeometry(0.08, 0.62, 0.08), accent, [0, 0.25, -0.18]);
+  } else if (index === 1) {
+    addMesh(new THREE.TorusGeometry(0.48, 0.025, 8, 56), accent, [0, 0.33, 0], [0.35, 0.2, 0]);
+    addMesh(new THREE.TorusGeometry(0.68, 0.018, 8, 56), structure, [0, 0.33, 0], [-0.4, 0.65, 0.2]);
+    [-0.38, 0, 0.38].forEach((x, stemIndex) => {
+      addMesh(
+        new THREE.CylinderGeometry(0.018, 0.025, 0.58 + stemIndex * 0.12, 8),
+        accent,
+        [x, 0.22, 0],
+        [0, 0, (stemIndex - 1) * -0.22],
+      );
+    });
+  } else if (index === 2) {
+    [-0.46, 0, 0.46].forEach((x, stepIndex) => {
+      const height = 0.3 + stepIndex * 0.2;
+      addMesh(new THREE.BoxGeometry(0.13, height, 0.13), structure, [x, height / 2 - 0.08, 0]);
+      addMesh(new THREE.SphereGeometry(0.07, 16, 12), accent, [x, height + 0.02, 0]);
+    });
+    const route = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(-0.62, 0.25, 0),
+        new THREE.Vector3(0, 0.48, 0),
+        new THREE.Vector3(0.62, 0.68, 0),
+      ]),
+      new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.76 }),
+    );
+    landmark.add(route);
+  } else if (index === 3) {
+    [-0.48, 0, 0.48].forEach((x, towerIndex) => {
+      const height = [0.52, 0.82, 0.64][towerIndex];
+      addMesh(new THREE.BoxGeometry(0.2, height, 0.2), structure, [x, height / 2 - 0.08, 0]);
+      addMesh(new THREE.BoxGeometry(0.23, 0.045, 0.23), accent, [x, height - 0.05, 0]);
+    });
+  } else if (index === 4) {
+    addMesh(new THREE.TorusGeometry(0.48, 0.018, 8, 56), accent, [0, 0.45, 0], [Math.PI / 2, 0.45, 0]);
+    addMesh(new THREE.TorusGeometry(0.48, 0.014, 8, 56), structure, [0, 0.45, 0], [0.6, 0, 0.8]);
+    addMesh(new THREE.IcosahedronGeometry(0.18, 1), accent, [0, 0.45, 0]);
+    [[0.43, 0.58, 0], [-0.2, 0.18, 0.28], [-0.2, 0.68, -0.28]].forEach((point) => {
+      addMesh(new THREE.SphereGeometry(0.075, 16, 12), structure, point);
+    });
+  } else if (index === 5) {
+    [-0.32, 0.32].forEach((x, screenIndex) => {
+      const rotation = [0, screenIndex === 0 ? 0.12 : -0.12, 0];
+      addMesh(new THREE.BoxGeometry(0.48, 0.62, 0.08), structure, [x, 0.42, 0], rotation);
+      addMesh(
+        new THREE.PlaneGeometry(0.38, 0.49),
+        accent,
+        [x, 0.43, 0.046],
+        rotation,
+      );
+      addMesh(new THREE.BoxGeometry(0.13, 0.035, 0.035), structure, [x - 0.1, 0.69, 0.08]);
+      addMesh(new THREE.BoxGeometry(0.25, 0.025, 0.035), structure, [x, 0.16, 0.08]);
+    });
+  } else {
+    [-0.52, 0.52].forEach((x) => {
+      addMesh(new THREE.BoxGeometry(0.14, 1.05, 0.16), structure, [x, 0.43, 0]);
+      addMesh(new THREE.BoxGeometry(0.22, 0.08, 0.22), accent, [x, 0.94, 0]);
+    });
+    addMesh(new THREE.BoxGeometry(1.18, 0.13, 0.16), structure, [0, 0.91, 0]);
+    addMesh(new THREE.TorusGeometry(0.46, 0.026, 8, 56), accent, [0, 0.48, 0]);
+  }
+
+  return [accent, structure];
+}
+
+function createSectionNodes(world, interactiveNodes, interactiveObjects) {
   const nodeGroup = new THREE.Group();
   const nodeMaterials = [];
+  const landmarkMaterials = [];
   const goldenAngle = Math.PI * (3 - Math.sqrt(5));
 
   sectors.forEach((sector, index) => {
@@ -473,6 +585,13 @@ function createSectionNodes(world, interactiveNodes) {
       y * 5.3,
       Math.sin(theta) * radius * 5.3,
     );
+    landmarkMaterials.push(createDestinationLandmark(
+      world,
+      index,
+      position,
+      sector.color,
+      interactiveObjects,
+    ));
     const color = new THREE.Color(sector.color);
     const material = new THREE.MeshStandardMaterial({
       color,
@@ -486,6 +605,7 @@ function createSectionNodes(world, interactiveNodes) {
     node.userData.sectionId = sector.id;
     nodeGroup.add(node);
     interactiveNodes.push(node);
+    interactiveObjects.push(node);
     nodeMaterials.push(material);
 
     const halo = new THREE.Mesh(
@@ -532,7 +652,7 @@ function createSectionNodes(world, interactiveNodes) {
   );
   nodeGroup.add(constellation);
   world.add(nodeGroup);
-  return nodeMaterials;
+  return { nodeMaterials, landmarkMaterials };
 }
 
 export default function WorldExperience({ onExit, projects, skills }) {
@@ -540,6 +660,7 @@ export default function WorldExperience({ onExit, projects, skills }) {
   const exitButtonRef = useRef(null);
   const labelRefs = useRef([]);
   const onExitRef = useRef(onExit);
+  const focusDestinationRef = useRef(null);
   const selectedSectionRef = useRef("home");
   const hoveredSectionRef = useRef(null);
   const [selectedSection, setSelectedSection] = useState("home");
@@ -583,6 +704,12 @@ export default function WorldExperience({ onExit, projects, skills }) {
     };
   }, []);
 
+  const selectSection = (sectionId) => {
+    selectedSectionRef.current = sectionId;
+    setSelectedSection(sectionId);
+    focusDestinationRef.current?.(sectionId);
+  };
+
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return undefined;
@@ -601,6 +728,7 @@ export default function WorldExperience({ onExit, projects, skills }) {
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#030612");
+    scene.fog = new THREE.FogExp2("#030612", 0.018);
     const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 180);
     camera.position.set(0, 0, 15.5);
     camera.lookAt(0, 0, 0);
@@ -721,13 +849,22 @@ export default function WorldExperience({ onExit, projects, skills }) {
     });
 
     const interactiveNodes = [];
-    const nodeMaterials = createSectionNodes(world, interactiveNodes);
+    const interactiveObjects = [];
+    const { nodeMaterials, landmarkMaterials } = createSectionNodes(
+      world,
+      interactiveNodes,
+      interactiveObjects,
+    );
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     const projectedPosition = new THREE.Vector3();
     const worldPosition = new THREE.Vector3();
+    const targetWorldOrientation = new THREE.Quaternion();
+    const cameraForward = new THREE.Vector3(0, 0, 1);
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let frameId = 0;
+    let cameraTargetZ = camera.position.z;
+    let isTravelling = false;
     let isDragging = false;
     let activePointerId = null;
     let dragMoved = false;
@@ -737,6 +874,16 @@ export default function WorldExperience({ onExit, projects, skills }) {
     let previousPointerY = 0;
     let angularVelocityX = 0;
     let angularVelocityY = 0;
+    const overlay = host.parentElement;
+    const labelObstructionElements = [
+      overlay.querySelector(".world-content-panel"),
+      overlay.querySelector(".world-topbar"),
+      overlay.querySelector(".world-sector-nav"),
+    ];
+    let labelObstructionBounds = [];
+    const updateLabelObstructions = () => {
+      labelObstructionBounds = labelObstructionElements.map((element) => element.getBoundingClientRect());
+    };
 
     const resize = () => {
       const bounds = host.getBoundingClientRect();
@@ -745,8 +892,9 @@ export default function WorldExperience({ onExit, projects, skills }) {
       camera.updateProjectionMatrix();
       const compactViewport = bounds.width <= 620;
       world.scale.setScalar(compactViewport ? 0.72 : 1);
-      world.position.set(0, compactViewport ? 2.2 : 0, 0);
+      world.position.set(compactViewport ? 0 : 2.6, compactViewport ? 5 : 0, 0);
       renderer.setSize(bounds.width, bounds.height, false);
+      updateLabelObstructions();
     };
 
     const intersectNode = (event) => {
@@ -754,11 +902,25 @@ export default function WorldExperience({ onExit, projects, skills }) {
       pointer.x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
       pointer.y = -((event.clientY - bounds.top) / bounds.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      return raycaster.intersectObjects(interactiveNodes, false)[0]?.object;
+      return raycaster.intersectObjects(interactiveObjects, false)[0]?.object;
     };
+
+    const focusDestination = (sectionId) => {
+      if (reducedMotion) return;
+      const node = interactiveNodes.find((item) => item.userData.sectionId === sectionId);
+      if (!node) return;
+      targetWorldOrientation.setFromUnitVectors(node.position.clone().normalize(), cameraForward);
+      angularVelocityX = 0;
+      angularVelocityY = 0;
+      cameraTargetZ = 14.2;
+      isTravelling = true;
+    };
+    focusDestinationRef.current = focusDestination;
 
     const onPointerDown = (event) => {
       if (event.button !== 0 || !event.isPrimary) return;
+      isTravelling = false;
+      cameraTargetZ = camera.position.z;
       isDragging = true;
       dragMoved = false;
       activePointerId = event.pointerId;
@@ -804,8 +966,7 @@ export default function WorldExperience({ onExit, projects, skills }) {
       if (!didDrag) {
         const node = intersectNode(event);
         if (node?.userData.sectionId) {
-          selectedSectionRef.current = node.userData.sectionId;
-          setSelectedSection(node.userData.sectionId);
+          selectSection(node.userData.sectionId);
         }
       }
       renderer.domElement.style.cursor = "grab";
@@ -825,11 +986,18 @@ export default function WorldExperience({ onExit, projects, skills }) {
 
     const onWheel = (event) => {
       event.preventDefault();
-      camera.position.z = THREE.MathUtils.clamp(camera.position.z + event.deltaY * 0.008, 8, 24);
+      isTravelling = false;
+      cameraTargetZ = THREE.MathUtils.clamp(cameraTargetZ + event.deltaY * 0.008, 8, 24);
     };
 
     const updateLabels = () => {
       const bounds = host.getBoundingClientRect();
+      const overlaps = (rect, x, y) => (
+        x + 58 > rect.left &&
+        x - 58 < rect.right &&
+        y + 18 > rect.top &&
+        y - 18 < rect.bottom
+      );
       world.updateMatrixWorld(true);
       camera.updateMatrixWorld();
       sectors.forEach((sector, index) => {
@@ -843,9 +1011,17 @@ export default function WorldExperience({ onExit, projects, skills }) {
           Math.abs(projectedPosition.y) < 0.98 &&
           projectedPosition.z > -1 &&
           projectedPosition.z < 1;
-        const isVisible = inFront && onScreen;
-        label.style.left = `${bounds.left + (projectedPosition.x * 0.5 + 0.5) * bounds.width}px`;
-        label.style.top = `${bounds.top + (-projectedPosition.y * 0.5 + 0.5) * bounds.height}px`;
+        const labelX = bounds.left + (projectedPosition.x * 0.5 + 0.5) * bounds.width;
+        const labelY = bounds.top + (-projectedPosition.y * 0.5 + 0.5) * bounds.height;
+        const isVisible = inFront &&
+          onScreen &&
+          labelX > bounds.left + 58 &&
+          labelX < bounds.right - 58 &&
+          labelY > bounds.top + 32 &&
+          labelY < bounds.bottom - 32 &&
+          !labelObstructionBounds.some((rect) => overlaps(rect, labelX, labelY));
+        label.style.left = `${labelX}px`;
+        label.style.top = `${labelY}px`;
         label.style.opacity = isVisible ? "1" : "0";
         label.style.visibility = isVisible ? "visible" : "hidden";
         label.style.pointerEvents = isVisible ? "auto" : "none";
@@ -859,19 +1035,28 @@ export default function WorldExperience({ onExit, projects, skills }) {
     const animate = (time) => {
       if (!document.hidden) {
         const motion = reducedMotion ? 0 : 1;
+        const transitionEase = reducedMotion ? 1 : 0.075;
         planet.rotation.y += 0.00042 * motion;
         atmosphere.rotation.y -= 0.00026 * motion;
         rings.rotation.z += 0.00012 * motion;
         stars.rotation.y += 0.000012 * motion;
         planetMaterial.uniforms.uTime.value = time * 0.001 * motion;
 
-        if (!isDragging && motion) {
-          world.rotation.x = THREE.MathUtils.clamp(world.rotation.x + angularVelocityX, -1.05, 1.05);
-          world.rotation.y += angularVelocityY;
-          angularVelocityX *= 0.94;
-          angularVelocityY *= 0.94;
-          if (Math.abs(angularVelocityX) < 0.00008) angularVelocityX = 0;
-          if (Math.abs(angularVelocityY) < 0.00008) angularVelocityY = 0;
+        if (!isDragging) {
+          if (isTravelling) {
+            world.quaternion.slerp(targetWorldOrientation, transitionEase);
+            if (world.quaternion.angleTo(targetWorldOrientation) < 0.002) {
+              world.quaternion.copy(targetWorldOrientation);
+              isTravelling = false;
+            }
+          } else if (motion) {
+            world.rotation.x = THREE.MathUtils.clamp(world.rotation.x + angularVelocityX, -1.05, 1.05);
+            world.rotation.y += angularVelocityY;
+            angularVelocityX *= 0.94;
+            angularVelocityY *= 0.94;
+            if (Math.abs(angularVelocityX) < 0.00008) angularVelocityX = 0;
+            if (Math.abs(angularVelocityY) < 0.00008) angularVelocityY = 0;
+          }
         }
 
         nodeMaterials.forEach((material, index) => {
@@ -879,8 +1064,18 @@ export default function WorldExperience({ onExit, projects, skills }) {
           const active = selectedSectionRef.current === section.id;
           const hovered = hoveredSectionRef.current === section.id;
           material.emissiveIntensity = active ? 2.7 : hovered ? 2.3 : 1.5;
+          landmarkMaterials[index].forEach((landmarkMaterial) => {
+            const baseIntensity = landmarkMaterial.userData.baseEmissiveIntensity;
+            landmarkMaterial.emissiveIntensity = active
+              ? baseIntensity * 2.5
+              : hovered
+                ? baseIntensity * 1.7
+                : baseIntensity;
+          });
         });
 
+        camera.position.z += (cameraTargetZ - camera.position.z) * transitionEase;
+        camera.lookAt(0, 0, 0);
         updateLabels();
         renderer.render(scene, camera);
       }
@@ -909,6 +1104,7 @@ export default function WorldExperience({ onExit, projects, skills }) {
     frameId = window.requestAnimationFrame(animate);
 
     return () => {
+      focusDestinationRef.current = null;
       resizeObserver?.disconnect();
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", onVisibilityChange);
@@ -998,7 +1194,7 @@ export default function WorldExperience({ onExit, projects, skills }) {
             type="button"
             key={sector.id}
             ref={(element) => { labelRefs.current[index] = element; }}
-            onClick={() => setSelectedSection(sector.id)}
+            onClick={() => selectSection(sector.id)}
             style={{ "--sector-color": sector.color }}
             aria-label={`Select ${sector.label} sector`}
           >
@@ -1017,7 +1213,7 @@ export default function WorldExperience({ onExit, projects, skills }) {
                 type="button"
                 key={sector.id}
                 className={selectedSection === sector.id ? "is-selected" : undefined}
-                onClick={() => setSelectedSection(sector.id)}
+                onClick={() => selectSection(sector.id)}
                 style={{ "--sector-color": sector.color }}
                 aria-pressed={selectedSection === sector.id}
               >
