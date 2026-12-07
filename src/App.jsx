@@ -65,15 +65,10 @@ const projects = [
       "A personal digital home for my engineering work, ideas and ongoing journey in technology.",
     tags: ["React", "Vite", "Cloudflare"],
     status: "Personal portfolio",
-  },
-  {
-    number: "03",
-    name: "Engineering Lab",
-    category: "Software Engineering",
-    description:
-      "A growing collection of experiments, automation tools and practical engineering solutions.",
-    tags: ["Python (learning)", "JavaScript", "SQL"],
-    status: "Ongoing work",
+    gallery: [
+      { src: "/projects/chotax-portfolio-desktop.webp", alt: "CHOTAX portfolio homepage on desktop", label: "Desktop view" },
+      { src: "/projects/chotax-portfolio-mobile.webp", alt: "CHOTAX portfolio homepage on a mobile screen", label: "Mobile view" },
+    ],
   },
 ];
 
@@ -119,9 +114,10 @@ function HeroSceneFallback() {
   );
 }
 
-function FeaturedProjectPreview({ gallery }) {
+function FeaturedProjectPreview({ gallery, projectName, projectNumber }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const selectedShot = gallery[selectedIndex];
+  const previewImageId = `project-preview-image-${projectNumber}`;
 
   const selectWithKeyboard = (event, index) => {
     const nextIndex = event.key === "ArrowRight"
@@ -144,14 +140,14 @@ function FeaturedProjectPreview({ gallery }) {
   return (
     <div className="project-preview">
       <a
-        className="project-preview-main"
+        className={`project-preview-main${selectedShot.label.toLowerCase().includes("mobile") ? " is-mobile" : ""}`}
         href={selectedShot.src}
         target="_blank"
         rel="noreferrer"
         aria-label={`Open full-size screenshot: ${selectedShot.label}`}
       >
         <img
-          id="dramaxhub-preview-image"
+          id={previewImageId}
           src={selectedShot.src}
           alt={selectedShot.alt}
           loading="lazy"
@@ -161,14 +157,14 @@ function FeaturedProjectPreview({ gallery }) {
           {String(selectedIndex + 1).padStart(2, "0")} / {String(gallery.length).padStart(2, "0")}
         </span>
       </a>
-      <div className="project-preview-rail" role="tablist" aria-label="DramaxHub screenshots">
+      <div className="project-preview-rail" role="tablist" aria-label={`${projectName} screenshots`}>
         {gallery.map((shot, index) => (
           <button
             className={`project-gallery-item${index === selectedIndex ? " is-selected" : ""}`}
             type="button"
             role="tab"
             aria-selected={index === selectedIndex}
-            aria-controls="dramaxhub-preview-image"
+            aria-controls={previewImageId}
             aria-label={`Show ${shot.label} screenshot`}
             tabIndex={index === selectedIndex ? 0 : -1}
             key={shot.src}
@@ -187,8 +183,46 @@ function FeaturedProjectPreview({ gallery }) {
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
+  const [repositories, setRepositories] = useState([]);
+  const [repositoriesLoading, setRepositoriesLoading] = useState(true);
+  const [repositoriesError, setRepositoriesError] = useState(false);
+  const [repositoriesStale, setRepositoriesStale] = useState(false);
 
   const closeMenu = () => setMenuOpen(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    fetch("/api/repositories?schema=3")
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(`Repository feed returned ${response.status}.`);
+        }
+        return {
+          data: await response.json(),
+          isStale: response.headers.get("X-Repository-Feed") === "stale",
+        };
+      })
+      .then(({ data, isStale }) => {
+        if (!Array.isArray(data)) {
+          throw new Error("Repository feed returned an invalid response.");
+        }
+        if (!cancelled) {
+          setRepositories(data);
+          setRepositoriesStale(isStale);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setRepositoriesError(true);
+      })
+      .finally(() => {
+        if (!cancelled) setRepositoriesLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -558,11 +592,30 @@ function App() {
         </div>
 
         <div className="projects-grid">
-          {projects.map((project) => (
+          {[
+            ...projects,
+            ...repositories.map((repository, index) => ({
+              number: String(projects.length + index + 1).padStart(2, "0"),
+              name: repository.name,
+              category: repository.language
+                ? `${repository.language} repository`
+                : "Software engineering",
+              description: repository.description || "Public source code repository.",
+              tags: [...new Set([repository.language, ...repository.topics].filter(Boolean))].slice(0, 4),
+              status: "Public GitHub repository",
+              url: repository.htmlUrl,
+              linkLabel: "View repository",
+              liveUrl: repository.homepage,
+              liveLinkLabel: "Visit website",
+              gallery: repository.gallery,
+              repository: true,
+              id: repository.id,
+            })),
+          ].map((project) => (
             <article
               className={`project-card ${project.gallery ? "project-card-featured" : ""}`}
-              key={project.number}
-              data-reveal
+              key={project.repository ? project.id : project.number}
+              data-reveal={project.repository ? undefined : true}
               onPointerMove={handleProjectPointerMove}
               onPointerLeave={resetProjectPointer}
             >
@@ -599,6 +652,8 @@ function App() {
                   <a
                     className="text-link project-link"
                     href={project.url}
+                    target={project.repository ? "_blank" : undefined}
+                    rel={project.repository ? "noreferrer" : undefined}
                     aria-label={`${project.linkLabel}: ${project.name}`}
                   >
                     {project.linkLabel}
@@ -607,15 +662,39 @@ function App() {
                 ) : null}
               </div>
               {project.gallery ? (
-                <FeaturedProjectPreview gallery={project.gallery} />
+                <FeaturedProjectPreview
+                  gallery={project.gallery}
+                  projectName={project.name}
+                  projectNumber={project.number}
+                />
               ) : null}
               {project.liveUrl ? (
                 <a className="project-live-link" href={project.liveUrl} target="_blank" rel="noreferrer">
-                  Visit the live platform <SpriteIcon name="arrow-up-right" size={15} />
+                  {project.liveLinkLabel || "Visit the live platform"}{" "}
+                  <SpriteIcon name="arrow-up-right" size={15} />
                 </a>
               ) : null}
             </article>
           ))}
+          {repositoriesLoading ? (
+            <p className="repository-feed-status" role="status">
+              Loading additional public repositories…
+            </p>
+          ) : null}
+          {repositoriesStale ? (
+            <p className="repository-feed-status" role="status">
+              Showing saved repository details; the latest GitHub updates are temporarily unavailable.
+            </p>
+          ) : null}
+          {repositoriesError ? (
+            <p className="repository-feed-status" role="alert">
+              Could not load the latest public repositories.{" "}
+              <a href="https://github.com/chotax" target="_blank" rel="noreferrer">
+                View them on GitHub
+              </a>
+              .
+            </p>
+          ) : null}
         </div>
       </section>
 

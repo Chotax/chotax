@@ -49,6 +49,8 @@ export default function HeroScene() {
     const compactPointer = window.matchMedia("(pointer: coarse)").matches;
     const pointerTarget = { x: 0, y: 0 };
     const pointerCurrent = { x: 0, y: 0 };
+    const pointerPosition = { x: 0, y: 0 };
+    const burst = { x: 0, y: 0, startedAt: -Infinity };
     let width = 0;
     let height = 0;
     let pixelRatio = 1;
@@ -56,6 +58,7 @@ export default function HeroScene() {
     let lastFrameTime = 0;
     let isVisible = true;
     let isDragging = false;
+    let pointerInside = false;
 
     const resize = () => {
       const bounds = frame.getBoundingClientRect();
@@ -76,7 +79,7 @@ export default function HeroScene() {
       const centerX = width * 0.5;
       const centerY = height * 0.48;
       const size = Math.min(width, height) * 0.37;
-      const idleRotation = reducedMotion ? 0 : time * 0.00012;
+      const idleRotation = reducedMotion ? 0 : time * 0.00018;
       const rotateY = idleRotation + pointerCurrent.x * 0.34;
       const rotateX = idleRotation * 0.72 + pointerCurrent.y * 0.28;
       const cosX = Math.cos(rotateX);
@@ -110,15 +113,31 @@ export default function HeroScene() {
       context.fillStyle = atmosphere;
       context.fillRect(0, 0, width, height);
 
+      const coreGlow = context.createRadialGradient(
+        centerX,
+        centerY,
+        0,
+        centerX,
+        centerY,
+        size * 0.72,
+      );
+      coreGlow.addColorStop(0, "rgba(151, 207, 255, 0.18)");
+      coreGlow.addColorStop(0.35, "rgba(77, 142, 255, 0.08)");
+      coreGlow.addColorStop(1, "rgba(77, 142, 255, 0)");
+      context.fillStyle = coreGlow;
+      context.beginPath();
+      context.arc(centerX, centerY, size * 0.72, 0, Math.PI * 2);
+      context.fill();
+
       context.save();
       context.translate(centerX, centerY);
-      context.rotate(-0.2);
+      context.rotate(-0.2 + idleRotation * 0.7);
       context.strokeStyle = "rgba(114, 173, 255, 0.24)";
       context.lineWidth = 1;
       context.beginPath();
       context.ellipse(0, 0, size * 1.42, size * 0.46, 0, 0, Math.PI * 2);
       context.stroke();
-      context.rotate(0.65);
+      context.rotate(0.65 + idleRotation * -0.5);
       context.strokeStyle = "rgba(183, 142, 255, 0.16)";
       context.beginPath();
       context.ellipse(0, 0, size * 1.37, size * 0.43, 0, 0, Math.PI * 2);
@@ -159,21 +178,71 @@ export default function HeroScene() {
         context.stroke();
       });
 
-      projected.forEach(({ x, y, z }) => {
+      const pulsePosition = time * 0.00007;
+      const pulseEdgeIndex = Math.floor(pulsePosition) % edges.length;
+      const pulseProgress = pulsePosition % 1;
+      const [pulseStartIndex, pulseEndIndex] = edges[pulseEdgeIndex];
+      const pulseStart = projected[pulseStartIndex];
+      const pulseEnd = projected[pulseEndIndex];
+      const pulseX = pulseStart.x + (pulseEnd.x - pulseStart.x) * pulseProgress;
+      const pulseY = pulseStart.y + (pulseEnd.y - pulseStart.y) * pulseProgress;
+      const pulseGlow = context.createRadialGradient(pulseX, pulseY, 0, pulseX, pulseY, 19);
+      pulseGlow.addColorStop(0, "rgba(220, 241, 255, 0.95)");
+      pulseGlow.addColorStop(0.18, "rgba(102, 186, 255, 0.55)");
+      pulseGlow.addColorStop(1, "rgba(102, 186, 255, 0)");
+      context.fillStyle = pulseGlow;
+      context.beginPath();
+      context.arc(pulseX, pulseY, 19, 0, Math.PI * 2);
+      context.fill();
+
+      projected.forEach(({ x, y, z }, index) => {
+        const shimmer = reducedMotion ? 0 : (Math.sin(time * 0.0014 + index * 1.7) + 1) * 0.5;
         context.beginPath();
-        context.arc(x, y, z > 0 ? 2.1 : 1.35, 0, Math.PI * 2);
+        context.arc(x, y, z > 0 ? 2 + shimmer * 0.75 : 1.35, 0, Math.PI * 2);
         context.fillStyle = z > 0 ? "#d4eaff" : "#8e8aac";
-        context.shadowBlur = z > 0 ? 12 : 0;
+        context.shadowBlur = z > 0 ? 9 + shimmer * 9 : 0;
         context.shadowColor = "#65baff";
         context.fill();
         context.shadowBlur = 0;
       });
 
+      if (pointerInside) {
+        const pointerX = centerX + pointerCurrent.x * width * 0.5;
+        const pointerY = centerY + pointerCurrent.y * height * 0.5;
+        const pointerGlow = context.createRadialGradient(
+          pointerX,
+          pointerY,
+          0,
+          pointerX,
+          pointerY,
+          size * 0.65,
+        );
+        pointerGlow.addColorStop(0, "rgba(98, 182, 255, 0.1)");
+        pointerGlow.addColorStop(1, "rgba(98, 182, 255, 0)");
+        context.fillStyle = pointerGlow;
+        context.fillRect(0, 0, width, height);
+      }
+
+      const burstAge = time - burst.startedAt;
+      if (burstAge >= 0 && burstAge < 720) {
+        const progress = burstAge / 720;
+        const radius = 12 + progress * size * 0.72;
+        context.beginPath();
+        context.arc(burst.x, burst.y, radius, 0, Math.PI * 2);
+        context.strokeStyle = `rgba(157, 213, 255, ${(1 - progress) * 0.75})`;
+        context.lineWidth = 1.5;
+        context.shadowBlur = 16;
+        context.shadowColor = "#65baff";
+        context.stroke();
+        context.shadowBlur = 0;
+      }
+
       if (!reducedMotion) {
         const particleCount = compactPointer ? 12 : 22;
         for (let index = 0; index < particleCount; index += 1) {
-          const angle = index * 2.399;
-          const radius = size * (0.62 + ((index * 37) % 31) / 50);
+          const angle = index * 2.399 + time * (index % 2 ? 0.000035 : -0.000027);
+          const radius = size * (0.62 + ((index * 37) % 31) / 50) +
+            Math.sin(time * 0.0008 + index) * 3;
           const x = centerX + Math.cos(angle) * radius;
           const y = centerY + Math.sin(angle) * radius * 0.68;
           const pulse = (Math.sin(time * 0.001 + index) + 1) * 0.5;
@@ -204,17 +273,27 @@ export default function HeroScene() {
     };
 
     const updatePointer = (event) => {
-      if (event.pointerType === "touch" && !isDragging) return;
+      if (event.pointerType !== "mouse" && !isDragging) return;
       const bounds = frame.getBoundingClientRect();
-      pointerTarget.x = ((event.clientX - bounds.left) / bounds.width - 0.5) * 2;
-      pointerTarget.y = ((event.clientY - bounds.top) / bounds.height - 0.5) * 2;
+      pointerPosition.x = event.clientX - bounds.left;
+      pointerPosition.y = event.clientY - bounds.top;
+      pointerTarget.x = (pointerPosition.x / bounds.width - 0.5) * 2;
+      pointerTarget.y = (pointerPosition.y / bounds.height - 0.5) * 2;
+      pointerInside = true;
+      frame.style.setProperty("--scene-light-x", `${(pointerPosition.x / bounds.width) * 100}%`);
+      frame.style.setProperty("--scene-light-y", `${(pointerPosition.y / bounds.height) * 100}%`);
+      frame.style.setProperty("--scene-tilt-x", `${-pointerTarget.y * 3}deg`);
+      frame.style.setProperty("--scene-tilt-y", `${pointerTarget.x * 3}deg`);
     };
 
     const onPointerDown = (event) => {
       if (event.pointerType === "touch" || event.pointerType === "pen") {
         isDragging = true;
-        updatePointer(event);
       }
+      updatePointer(event);
+      burst.x = pointerPosition.x;
+      burst.y = pointerPosition.y;
+      burst.startedAt = performance.now();
     };
 
     const onPointerUp = () => {
@@ -223,8 +302,13 @@ export default function HeroScene() {
 
     const onPointerLeave = () => {
       isDragging = false;
+      pointerInside = false;
       pointerTarget.x = 0;
       pointerTarget.y = 0;
+      frame.style.setProperty("--scene-light-x", "50%");
+      frame.style.setProperty("--scene-light-y", "50%");
+      frame.style.setProperty("--scene-tilt-x", "0deg");
+      frame.style.setProperty("--scene-tilt-y", "0deg");
     };
 
     const onVisibilityChange = () => {

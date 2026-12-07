@@ -374,6 +374,22 @@ button:focus-visible {
   animation: rise-in 0.85s 0.12s both;
 }
 
+.hero-visual::before {
+  position: absolute;
+  z-index: -2;
+  inset: 12%;
+  border-radius: 50%;
+  content: "";
+  background: conic-gradient(
+    from 35deg,
+    rgba(70, 156, 255, 0.2),
+    rgba(168, 134, 255, 0.08),
+    rgba(70, 156, 255, 0.2)
+  );
+  filter: blur(55px);
+  animation: core-breathe 7s ease-in-out infinite alternate;
+}
+
 .hero-orbit {
   position: absolute;
   inset: 3% -5%;
@@ -381,12 +397,14 @@ button:focus-visible {
   border: 1px solid rgba(104, 170, 255, 0.13);
   border-radius: 50%;
   transform: rotate(-17deg);
+  animation: orbit-drift 32s linear infinite;
 }
 
 .hero-orbit-two {
   inset: 12% -12%;
   border-color: rgba(166, 130, 255, 0.1);
   transform: rotate(23deg);
+  animation: orbit-drift 42s linear infinite reverse;
 }
 
 .hero-art-frame {
@@ -413,8 +431,34 @@ button:focus-visible {
   background:
     radial-gradient(ellipse at 50% 45%, rgba(35, 91, 174, 0.12), transparent 58%),
     linear-gradient(145deg, rgba(14, 21, 34, 0.97), rgba(7, 10, 17, 0.96));
+  transform:
+    perspective(1100px)
+    rotateX(var(--scene-tilt-x, 0deg))
+    rotateY(var(--scene-tilt-y, 0deg))
+    rotate(1.3deg);
+  transform-style: preserve-3d;
+  transition: transform 160ms ease-out, border-color 240ms ease;
   touch-action: pan-y;
   cursor: grab;
+}
+
+.hero-scene-frame::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+  background: radial-gradient(
+    circle at var(--scene-light-x, 50%) var(--scene-light-y, 50%),
+    rgba(145, 203, 255, 0.13),
+    transparent 38%
+  );
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.hero-scene-frame:hover {
+  border-color: rgba(157, 189, 239, 0.38);
 }
 
 .hero-scene-frame:active {
@@ -537,6 +581,7 @@ button:focus-visible {
   border-radius: 12px;
   box-shadow: 0 13px 35px rgba(0, 0, 0, 0.38);
   backdrop-filter: blur(12px);
+  animation: label-float 5.5s ease-in-out infinite;
 }
 
 .floating-label strong,
@@ -575,6 +620,7 @@ button:focus-visible {
 .label-bottom {
   left: -9%;
   bottom: 12%;
+  animation-delay: -2.6s;
 }
 
 .label-bottom > svg {
@@ -860,7 +906,11 @@ html.motion-ready [data-reveal].is-visible {
 
 .skill-card:hover {
   border-color: rgba(102, 186, 255, 0.42);
-  transform: translateY(-3px);
+  transform: translateY(-3px) perspective(700px) rotateX(2deg);
+}
+
+.skill-card:hover .skill-icon {
+  transform: rotate(-7deg) scale(1.08);
 }
 
 .skill-icon {
@@ -873,6 +923,7 @@ html.motion-ready [data-reveal].is-visible {
   background: rgba(22, 139, 255, 0.1);
   border: 1px solid rgba(102, 186, 255, 0.12);
   border-radius: 11px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .skill-card h3 {
@@ -924,6 +975,17 @@ html.motion-ready [data-reveal].is-visible {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 15px;
   margin-top: 30px;
+}
+
+.repository-feed-status {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted-soft);
+  font-size: 11px;
+}
+
+.repository-feed-status a {
+  color: #9dcfff;
 }
 
 .project-card {
@@ -1118,6 +1180,16 @@ html.motion-ready [data-reveal].is-visible {
 
 .project-preview-main img {
   aspect-ratio: 16 / 10;
+}
+
+.project-preview-main.is-mobile {
+  aspect-ratio: 4 / 5;
+  max-height: 430px;
+}
+
+.project-preview-main.is-mobile img {
+  aspect-ratio: auto;
+  object-fit: contain;
 }
 
 .project-preview-main img,
@@ -1365,6 +1437,33 @@ html.motion-ready [data-reveal].is-visible {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes orbit-drift {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes core-breathe {
+  from {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 0.9;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes label-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
   }
 }
 
@@ -1680,5 +1779,11 @@ html.motion-ready [data-reveal].is-visible {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .hero-visual::before,
+  .hero-orbit,
+  .floating-label {
+    animation: none;
   }
 }
