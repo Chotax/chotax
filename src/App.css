@@ -1050,24 +1050,33 @@ html.motion-ready [data-reveal].is-visible.project-card:hover {
 }
 
 .services-grid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 30px;
+  gap: 0;
+  margin: 38px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.services-grid::before {
+  position: absolute;
+  top: 5px;
+  right: 12%;
+  left: 12%;
+  height: 1px;
+  content: "";
+  background: linear-gradient(90deg, transparent, rgba(102, 186, 255, 0.42), rgba(179, 147, 255, 0.42), rgba(231, 189, 114, 0.42), transparent);
+  pointer-events: none;
 }
 
 .service-card {
   position: relative;
   --service-accent: #66baff;
-  min-height: 220px;
-  padding: 22px;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background:
-    radial-gradient(ellipse at 100% 0%, rgba(95, 119, 230, 0.1), transparent 60%),
-    linear-gradient(145deg, #111a2a, #0b1019);
-  transition: transform 0.25s ease, border-color 0.25s ease;
+  min-height: 208px;
+  padding: 34px 26px 18px;
+  border-right: 1px solid rgba(165, 187, 222, 0.1);
+  transition: transform 0.25s ease, color 0.25s ease;
 }
 
 .service-card:nth-child(2) {
@@ -1081,32 +1090,43 @@ html.motion-ready [data-reveal].is-visible.project-card:hover {
 .service-card::before {
   position: absolute;
   top: 0;
-  right: 22px;
-  left: 22px;
-  height: 1px;
+  left: 26px;
+  width: 11px;
+  height: 11px;
+  border: 1px solid color-mix(in srgb, var(--service-accent) 70%, transparent);
+  border-radius: 50%;
   content: "";
-  background: linear-gradient(90deg, transparent, var(--service-accent), transparent);
-  opacity: 0.65;
+  background: #080b12;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--service-accent) 9%, transparent), 0 0 14px color-mix(in srgb, var(--service-accent) 28%, transparent);
+  transition: box-shadow 0.25s ease, background 0.25s ease;
 }
 
 .service-card:hover,
 .service-card:focus-within {
-  transform: translateY(-4px);
-  border-color: color-mix(in srgb, var(--service-accent) 48%, transparent);
+  transform: translateY(-3px);
+}
+
+.service-card:hover::before,
+.service-card:focus-within::before {
+  background: var(--service-accent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--service-accent) 12%, transparent), 0 0 20px color-mix(in srgb, var(--service-accent) 58%, transparent);
 }
 
 .service-number {
   position: absolute;
-  top: 22px;
-  right: 23px;
-  color: rgba(231, 189, 114, 0.72);
-  font-size: 10px;
-  letter-spacing: 1px;
+  top: 24px;
+  right: 22px;
+  color: transparent;
+  font-size: 44px;
+  font-weight: 800;
+  letter-spacing: -0.08em;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--service-accent) 32%, transparent);
+  opacity: 0.72;
 }
 
 .service-icon {
   color: var(--service-accent);
-  margin: 0 0 22px;
+  margin: 0 0 20px;
 }
 
 .service-card h3 {
@@ -1126,31 +1146,58 @@ html.motion-ready [data-reveal].is-visible.project-card:hover {
 
 .service-footer {
   display: inline-block;
-  margin-top: 21px;
+  margin-top: 18px;
   color: #7889a3;
   font-size: 8px;
   font-weight: 700;
   letter-spacing: 1.5px;
 }
 
-.skills-grid {
-  margin-top: 30px;
+.skill-atlas {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 11px;
+  gap: 24px;
+  margin-top: 34px;
+}
+
+.skill-group {
+  display: grid;
+  grid-template-columns: minmax(175px, 0.46fr) minmax(0, 1fr);
+  gap: 28px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(165, 187, 222, 0.14);
+}
+
+.skill-group-heading span {
+  color: var(--muted-soft);
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+}
+
+.skill-group-heading h3 {
+  margin: 8px 0 0;
+  color: #dce6f7;
+  font-size: 16px;
+  letter-spacing: -0.4px;
+}
+
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0 22px;
 }
 
 .skill-card {
   --skill-accent: #78c8ff;
-  min-height: 104px;
+  min-width: 0;
+  min-height: 68px;
   display: flex;
   align-items: center;
-  gap: 13px;
-  padding: 15px;
-  border: 1px solid var(--border);
-  background: linear-gradient(145deg, rgba(18, 27, 43, 0.92), rgba(11, 16, 25, 0.92));
-  border-radius: 13px;
-  transition: border-color 0.25s ease, transform 0.25s ease;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(165, 187, 222, 0.1);
+  background: transparent;
+  transition: border-color 0.25s ease;
 }
 
 .skill-card:nth-child(4n + 2) {
@@ -1167,7 +1214,6 @@ html.motion-ready [data-reveal].is-visible.project-card:hover {
 
 .skill-card:hover {
   border-color: color-mix(in srgb, var(--skill-accent) 46%, transparent);
-  transform: translateY(-3px);
 }
 
 .skill-card:hover .skill-icon {
@@ -1187,9 +1233,11 @@ html.motion-ready [data-reveal].is-visible.project-card:hover {
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-.skill-card h3 {
-  font-size: 11px;
+.skill-card h4 {
   margin: 0 0 5px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
 }
 
 .skill-card p {
@@ -1799,7 +1847,7 @@ html.motion-ready [data-reveal].is-visible.project-card:hover {
   }
 
   .skills-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   }
 
   .project-card-featured {
@@ -1932,10 +1980,39 @@ html.motion-ready [data-reveal].is-visible.project-card:hover {
 
   .services-grid {
     grid-template-columns: 1fr;
+    margin: 28px 0 0;
+    padding-left: 2px;
+  }
+
+  .services-grid::before {
+    top: 5px;
+    right: auto;
+    bottom: 12%;
+    left: 5px;
+    width: 1px;
+    height: auto;
+    background: linear-gradient(180deg, rgba(102, 186, 255, 0.42), rgba(179, 147, 255, 0.42), rgba(231, 189, 114, 0.42), transparent);
   }
 
   .service-card {
-    min-height: 200px;
+    min-height: 0;
+    padding: 30px 18px 24px;
+    border-right: 0;
+  }
+
+  .service-card::before {
+    left: 3px;
+  }
+
+  .service-number {
+    top: 20px;
+    right: 16px;
+    font-size: 36px;
+  }
+
+  .skill-group {
+    grid-template-columns: 1fr;
+    gap: 8px;
   }
 
   .experience-card {
@@ -1952,10 +2029,6 @@ html.motion-ready [data-reveal].is-visible.project-card:hover {
     flex-direction: row;
     align-items: center;
     gap: 12px;
-  }
-
-  .skills-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .project-card-featured {

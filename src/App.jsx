@@ -1,6 +1,7 @@
 import { BrainCircuit, Download } from "lucide-react";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import DramaxhubCaseStudy from "./DramaxhubCaseStudy";
+import { experience, services } from "./portfolioData.js";
 import "./App.css";
 
 const LazyHeroScene = lazy(() => import("./HeroScene.jsx"));
@@ -74,18 +75,23 @@ const projects = [
 ];
 
 const skills = [
-  { name: "HTML & CSS", level: "Web fundamentals", icon: "code" },
-  { name: "JavaScript", level: "Programming", icon: "terminal" },
-  { name: "React", level: "Frontend", icon: "layers" },
-  { name: "SQL", level: "Database queries", icon: "globe" },
-  { name: "SQLite + Cloudflare D1", level: "Relational data", icon: "globe" },
-  { name: "Cloudflare Workers", level: "Serverless runtime", icon: "code" },
-  { name: "Cloudflare KV + R2", level: "Storage", icon: "layers" },
-  { name: "Cloudflare Wrangler", level: "Cloud tooling", icon: "terminal" },
-  { name: "Git + GitHub", level: "Version control", icon: "github" },
-  { name: "VS Code", level: "Development environment", icon: "code" },
-  { name: "Node.js testing tools", level: "Testing", icon: "terminal" },
+  { name: "HTML & CSS", level: "Web fundamentals", group: "Interface & application", icon: "code" },
+  { name: "JavaScript", level: "Programming", group: "Interface & application", icon: "terminal" },
+  { name: "React", level: "Frontend", group: "Interface & application", icon: "layers" },
+  { name: "SQL", level: "Database queries", group: "Data & cloud", icon: "globe" },
+  { name: "SQLite + Cloudflare D1", level: "Relational data", group: "Data & cloud", icon: "globe" },
+  { name: "Cloudflare Workers", level: "Serverless runtime", group: "Data & cloud", icon: "code" },
+  { name: "Cloudflare KV + R2", level: "Storage", group: "Data & cloud", icon: "layers" },
+  { name: "Cloudflare Wrangler", level: "Cloud tooling", group: "Data & cloud", icon: "terminal" },
+  { name: "Git + GitHub", level: "Version control", group: "Build & workflow", icon: "github" },
+  { name: "VS Code", level: "Development environment", group: "Build & workflow", icon: "code" },
+  { name: "Node.js testing tools", level: "Testing", group: "Build & workflow", icon: "terminal" },
 ];
+
+const skillGroups = [...new Set(skills.map((skill) => skill.group))].map((group) => ({
+  label: group,
+  skills: skills.filter((skill) => skill.group === group),
+}));
 
 const navigation = [
   { label: "About", id: "about" },
@@ -185,6 +191,7 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
   const [worldOpen, setWorldOpen] = useState(false);
+  const worldTriggerRef = useRef(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [repositories, setRepositories] = useState([]);
   const [repositoriesLoading, setRepositoriesLoading] = useState(true);
@@ -426,6 +433,7 @@ function App() {
             <button
               className="button-world"
               type="button"
+              ref={worldTriggerRef}
               onClick={() => setWorldOpen(true)}
             >
               <SpriteIcon name="sparkles" size={17} />
@@ -540,44 +548,30 @@ function App() {
         </div>
 
         <div className="experience-list">
-          <article className="experience-card" data-reveal="from-left">
-            <div className="experience-meta">
-              <span>May 2026 — Present</span>
-              <span className="experience-current">Current</span>
-            </div>
-            <div>
-              <h3>Core Developer</h3>
-              <p className="experience-company">DramaxHub Enterprise</p>
-              <p className="experience-summary">
-                Developed the DramaxHub digital ecosystem end to end across
-                interface design, application engineering, data and deployment.
-              </p>
-              <ul className="experience-responsibilities" aria-label="DramaxHub responsibilities">
-                <li>UI/UX design, frontend engineering and backend development.</li>
-                <li>Database architecture and integration, API integrations and cloud infrastructure.</li>
-                <li>Automation, authentication and security, deployment and maintenance.</li>
-              </ul>
-            </div>
-          </article>
-
-          <article className="experience-card" data-reveal="from-right">
-            <div className="experience-meta">
-              <span>June 2023 — June 2026</span>
-            </div>
-            <div>
-              <h3>Manager</h3>
-              <p className="experience-company">Okenwa Exclusive Ventures</p>
-              <p className="experience-summary">
-                Managed daily operations, employee coordination and customer
-                service for the business.
-              </p>
-              <ul className="experience-responsibilities" aria-label="Management responsibilities">
-                <li>Coordinated employees and managed stock and inventory replenishment.</li>
-                <li>Handled employee wage payments and banking transactions.</li>
-                <li>Resolved customer and employee complaints, monitored CCTV, and supported general operations.</li>
-              </ul>
-            </div>
-          </article>
+          {experience.map((item, index) => (
+            <article
+              className="experience-card"
+              data-reveal={index % 2 === 0 ? "from-left" : "from-right"}
+              key={item.organization}
+            >
+              <div className="experience-meta">
+                <span>{item.period}</span>
+                {item.period.includes("Present") ? (
+                  <span className="experience-current">Current</span>
+                ) : null}
+              </div>
+              <div>
+                <h3>{item.role}</h3>
+                <p className="experience-company">{item.organization}</p>
+                <p className="experience-summary">{item.summary}</p>
+                <ul className="experience-responsibilities" aria-label={`${item.organization} responsibilities`}>
+                  {item.responsibilities.map((responsibility) => (
+                    <li key={responsibility}>{responsibility}</li>
+                  ))}
+                </ul>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 
@@ -590,29 +584,21 @@ function App() {
             who will use what we make.
           </p>
         </div>
-        <div className="services-grid">
-          <article className="service-card" data-reveal="depth">
-            <span className="service-number">01</span>
-            <SpriteIcon name="layers" size={23} className="service-icon" />
-            <h3>Web experiences</h3>
-            <p>Responsive websites that make your product, service or story easy to explore.</p>
-            <span className="service-footer">DESIGN · FRONTEND</span>
-          </article>
-          <article className="service-card" data-reveal="depth">
-            <span className="service-number">02</span>
-            <SpriteIcon name="code" size={23} className="service-icon" />
-            <h3>Product development</h3>
-            <p>Practical application features built with attention to usability and detail.</p>
-            <span className="service-footer">REACT · JAVASCRIPT</span>
-          </article>
-          <article className="service-card" data-reveal="depth">
-            <span className="service-number">03</span>
-            <SpriteIcon name="globe" size={23} className="service-icon" />
-            <h3>Connected systems</h3>
-            <p>Backend functionality that helps digital experiences work together.</p>
-            <span className="service-footer">BACKEND · INTEGRATION</span>
-          </article>
-        </div>
+        <ol className="services-grid" aria-label="Engineering capabilities">
+          {services.map((service, index) => (
+            <li
+              className="service-card"
+              data-reveal="depth"
+              key={service.name}
+            >
+              <span className="service-number">{String(index + 1).padStart(2, "0")}</span>
+              <SpriteIcon name={service.icon} size={23} className="service-icon" />
+              <h3>{service.name}</h3>
+              <p>{service.description}</p>
+              <span className="service-footer">{service.focus}</span>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section className="skills section-container" id="skills" data-story="toolkit">
@@ -628,26 +614,33 @@ function App() {
           </p>
         </div>
 
-        <div className="skills-grid">
-          {skills.map((skill) => {
-            const SkillIcon = skill.icon;
-            return (
-              <article className="skill-card" key={skill.name} data-reveal="depth">
-                <div className="skill-icon">
-                  {typeof SkillIcon === "string" ? (
-                    <SpriteIcon name={SkillIcon} size={23} />
-                  ) : (
-                    <SkillIcon size={23} aria-hidden="true" />
-                  )}
-                </div>
-                <div>
-                  <h3>{skill.name}</h3>
-                  <p>{skill.level}</p>
-                </div>
-                <SpriteIcon name="arrow-up-right" className="skill-arrow" size={18} />
-              </article>
-            );
-          })}
+        <div className="skill-atlas">
+          {skillGroups.map(({ label, skills: groupedSkills }, groupIndex) => (
+            <section
+              className="skill-group"
+              key={label}
+              aria-labelledby={`skill-group-${groupIndex}`}
+              data-reveal="from-right"
+            >
+              <div className="skill-group-heading">
+                <span>{String(groupIndex + 1).padStart(2, "0")} / TOOL FAMILY</span>
+                <h3 id={`skill-group-${groupIndex}`}>{label}</h3>
+              </div>
+              <div className="skills-grid">
+                {groupedSkills.map((skill) => (
+                  <article className="skill-card" key={skill.name}>
+                    <div className="skill-icon">
+                      <SpriteIcon name={skill.icon} size={21} />
+                    </div>
+                    <div>
+                      <h4>{skill.name}</h4>
+                      <p>{skill.level}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          ))}
         </div>
       </section>
 
@@ -803,6 +796,7 @@ function App() {
       )}>
         <LazyWorldExperience
           onExit={() => setWorldOpen(false)}
+          returnFocusRef={worldTriggerRef}
           projects={allProjects}
           skills={skills}
         />

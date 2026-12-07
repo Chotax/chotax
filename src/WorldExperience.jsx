@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import * as THREE from "three";
+import { experience, services } from "./portfolioData.js";
 import "./WorldExperience.css";
 
 const sectors = [
@@ -11,49 +12,6 @@ const sectors = [
   { id: "skills", label: "Toolkit", color: "#ff91c8", title: "Tools I use to bring ideas to life.", detail: "Technologies and tools I use across software development." },
   { id: "projects", label: "Projects", color: "#91aaff", title: "A few things I've helped build.", detail: "Products, experiments and engineering work from across the journey." },
   { id: "contact", label: "Next chapter", color: "#d1e87c", title: "Have a good idea? Let's make it real.", detail: "Have a project in mind, need a developer, or want to talk through an idea?" },
-];
-
-const experience = [
-  {
-    role: "Core Developer",
-    organization: "DramaxHub Enterprise",
-    period: "May 2026 — Present",
-    summary: "Developed the DramaxHub digital ecosystem end to end across interface design, application engineering, data and deployment.",
-    responsibilities: [
-      "UI/UX design, frontend engineering and backend development.",
-      "Database architecture and integration, API integrations and cloud infrastructure.",
-      "Automation, authentication and security, deployment and maintenance.",
-    ],
-  },
-  {
-    role: "Manager",
-    organization: "Okenwa Exclusive Ventures",
-    period: "June 2023 — June 2026",
-    summary: "Managed daily operations, employee coordination and customer service for the business.",
-    responsibilities: [
-      "Coordinated employees and managed stock and inventory replenishment.",
-      "Handled employee wage payments and banking transactions.",
-      "Resolved customer and employee complaints, monitored CCTV, and supported general operations.",
-    ],
-  },
-];
-
-const services = [
-  {
-    name: "Web experiences",
-    description: "Responsive websites that make your product, service or story easy to explore.",
-    focus: "DESIGN · FRONTEND",
-  },
-  {
-    name: "Product development",
-    description: "Practical application features built with attention to usability and detail.",
-    focus: "REACT · JAVASCRIPT",
-  },
-  {
-    name: "Connected systems",
-    description: "Backend functionality that helps digital experiences work together.",
-    focus: "BACKEND · INTEGRATION",
-  },
 ];
 
 function WorldProjectGallery({ gallery, projectName }) {
@@ -419,7 +377,6 @@ function addNebulae(scene) {
     sprite.material.opacity = 0.3 + index * 0.08;
     scene.add(sprite);
   });
-  return texture;
 }
 
 function createStarfield(scene) {
@@ -466,6 +423,7 @@ function createDestinationLandmark(world, index, position, color, interactiveObj
     new THREE.Vector3(0, 1, 0),
     position.clone().normalize(),
   );
+  landmark.scale.setScalar([1.1, 1.2, 1.24, 1.32, 1.16, 1.28, 1.22][index]);
   world.add(landmark);
 
   const accent = new THREE.MeshStandardMaterial({
@@ -640,14 +598,14 @@ function createSectionNodes(world, interactiveNodes, interactiveObjects) {
     const node = nodeGroup.children[index * 3];
     return node.position.clone();
   });
-  path.push(path[0].clone());
-  const constellation = new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints(path),
-    new THREE.LineBasicMaterial({
+  const constellation = new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path, true, "centripetal"), 112, 0.012, 5, true),
+    new THREE.MeshBasicMaterial({
       color: "#72cfff",
       transparent: true,
       opacity: 0.22,
       blending: THREE.AdditiveBlending,
+      depthWrite: false,
     }),
   );
   nodeGroup.add(constellation);
@@ -655,11 +613,14 @@ function createSectionNodes(world, interactiveNodes, interactiveObjects) {
   return { nodeMaterials, landmarkMaterials };
 }
 
-export default function WorldExperience({ onExit, projects, skills }) {
+export default function WorldExperience({ onExit, projects, returnFocusRef, skills }) {
   const hostRef = useRef(null);
+  const dialogRef = useRef(null);
   const exitButtonRef = useRef(null);
   const labelRefs = useRef([]);
   const onExitRef = useRef(onExit);
+  const exitTimerRef = useRef(0);
+  const exitStartedRef = useRef(false);
   const focusDestinationRef = useRef(null);
   const selectedSectionRef = useRef("home");
   const hoveredSectionRef = useRef(null);
@@ -667,6 +628,15 @@ export default function WorldExperience({ onExit, projects, skills }) {
   const [displayedSection, setDisplayedSection] = useState("home");
   const [hoveredSection, setHoveredSection] = useState(null);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
+  const [isExiting, setIsExiting] = useState(false);
+
+  const requestExit = useCallback(() => {
+    if (exitStartedRef.current) return;
+    exitStartedRef.current = true;
+    setIsExiting(true);
+    const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 360;
+    exitTimerRef.current = window.setTimeout(() => onExitRef.current(), delay);
+  }, []);
 
   useEffect(() => {
     if (selectedSection === displayedSection) return undefined;
@@ -682,27 +652,49 @@ export default function WorldExperience({ onExit, projects, skills }) {
   }, [hoveredSection, onExit, selectedSection]);
 
   useEffect(() => {
-    const previousFocus = document.activeElement;
+    const previousFocus = returnFocusRef?.current || document.activeElement;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const focusFrame = window.requestAnimationFrame(() => exitButtonRef.current?.focus());
     const onKeyDown = (event) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onExitRef.current();
+        requestExit();
+        return;
+      }
+
+      if (event.key === "Tab") {
+        const focusableElements = [...(dialogRef.current?.querySelectorAll(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ) || [])].filter((element) => (
+          element.getAttribute("aria-hidden") !== "true" &&
+          getComputedStyle(element).visibility !== "hidden" &&
+          getComputedStyle(element).display !== "none"
+        ));
+        if (!focusableElements.length) return;
+        const firstElement = focusableElements[0];
+        const lastElement = focusableElements[focusableElements.length - 1];
+        if (event.shiftKey && document.activeElement === firstElement) {
+          event.preventDefault();
+          lastElement.focus();
+        } else if (!event.shiftKey && document.activeElement === lastElement) {
+          event.preventDefault();
+          firstElement.focus();
+        }
       }
     };
     document.addEventListener("keydown", onKeyDown);
 
     return () => {
       window.cancelAnimationFrame(focusFrame);
+      window.clearTimeout(exitTimerRef.current);
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", onKeyDown);
       if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
         window.setTimeout(() => previousFocus.focus(), 0);
       }
     };
-  }, []);
+  }, [requestExit, returnFocusRef]);
 
   const selectSection = (sectionId) => {
     selectedSectionRef.current = sectionId;
@@ -755,7 +747,7 @@ export default function WorldExperience({ onExit, projects, skills }) {
     scene.add(goldLight);
 
     const stars = createStarfield(scene);
-    const nebulaTexture = addNebulae(scene);
+    addNebulae(scene);
 
     const glowCanvas = document.createElement("canvas");
     glowCanvas.width = 256;
@@ -863,6 +855,7 @@ export default function WorldExperience({ onExit, projects, skills }) {
     const cameraForward = new THREE.Vector3(0, 0, 1);
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let frameId = 0;
+    let contextLost = false;
     let cameraTargetZ = camera.position.z;
     let isTravelling = false;
     let isDragging = false;
@@ -1033,60 +1026,70 @@ export default function WorldExperience({ onExit, projects, skills }) {
     };
 
     const animate = (time) => {
-      if (!document.hidden) {
-        const motion = reducedMotion ? 0 : 1;
-        const transitionEase = reducedMotion ? 1 : 0.075;
-        planet.rotation.y += 0.00042 * motion;
-        atmosphere.rotation.y -= 0.00026 * motion;
-        rings.rotation.z += 0.00012 * motion;
-        stars.rotation.y += 0.000012 * motion;
-        planetMaterial.uniforms.uTime.value = time * 0.001 * motion;
-
-        if (!isDragging) {
-          if (isTravelling) {
-            world.quaternion.slerp(targetWorldOrientation, transitionEase);
-            if (world.quaternion.angleTo(targetWorldOrientation) < 0.002) {
-              world.quaternion.copy(targetWorldOrientation);
-              isTravelling = false;
-            }
-          } else if (motion) {
-            world.rotation.x = THREE.MathUtils.clamp(world.rotation.x + angularVelocityX, -1.05, 1.05);
-            world.rotation.y += angularVelocityY;
-            angularVelocityX *= 0.94;
-            angularVelocityY *= 0.94;
-            if (Math.abs(angularVelocityX) < 0.00008) angularVelocityX = 0;
-            if (Math.abs(angularVelocityY) < 0.00008) angularVelocityY = 0;
-          }
-        }
-
-        nodeMaterials.forEach((material, index) => {
-          const section = sectors[index];
-          const active = selectedSectionRef.current === section.id;
-          const hovered = hoveredSectionRef.current === section.id;
-          material.emissiveIntensity = active ? 2.7 : hovered ? 2.3 : 1.5;
-          landmarkMaterials[index].forEach((landmarkMaterial) => {
-            const baseIntensity = landmarkMaterial.userData.baseEmissiveIntensity;
-            landmarkMaterial.emissiveIntensity = active
-              ? baseIntensity * 2.5
-              : hovered
-                ? baseIntensity * 1.7
-                : baseIntensity;
-          });
-        });
-
-        camera.position.z += (cameraTargetZ - camera.position.z) * transitionEase;
-        camera.lookAt(0, 0, 0);
-        updateLabels();
-        renderer.render(scene, camera);
+      if (document.hidden || contextLost) {
+        frameId = 0;
+        return;
       }
+
+      const motion = reducedMotion ? 0 : 1;
+      const transitionEase = reducedMotion ? 1 : 0.075;
+      planet.rotation.y += 0.00042 * motion;
+      atmosphere.rotation.y -= 0.00026 * motion;
+      rings.rotation.z += 0.00012 * motion;
+      stars.rotation.y += 0.000012 * motion;
+      planetMaterial.uniforms.uTime.value = time * 0.001 * motion;
+
+      if (!isDragging) {
+        if (isTravelling) {
+          world.quaternion.slerp(targetWorldOrientation, transitionEase);
+          if (world.quaternion.angleTo(targetWorldOrientation) < 0.002) {
+            world.quaternion.copy(targetWorldOrientation);
+            isTravelling = false;
+          }
+        } else if (motion) {
+          world.rotation.x = THREE.MathUtils.clamp(world.rotation.x + angularVelocityX, -1.05, 1.05);
+          world.rotation.y += angularVelocityY;
+          angularVelocityX *= 0.94;
+          angularVelocityY *= 0.94;
+          if (Math.abs(angularVelocityX) < 0.00008) angularVelocityX = 0;
+          if (Math.abs(angularVelocityY) < 0.00008) angularVelocityY = 0;
+        }
+      }
+
+      nodeMaterials.forEach((material, index) => {
+        const section = sectors[index];
+        const active = selectedSectionRef.current === section.id;
+        const hovered = hoveredSectionRef.current === section.id;
+        material.emissiveIntensity = active ? 2.7 : hovered ? 2.3 : 1.5;
+        landmarkMaterials[index].forEach((landmarkMaterial) => {
+          const baseIntensity = landmarkMaterial.userData.baseEmissiveIntensity;
+          landmarkMaterial.emissiveIntensity = active
+            ? baseIntensity * 2.5
+            : hovered
+              ? baseIntensity * 1.7
+              : baseIntensity;
+        });
+      });
+
+      camera.position.z += (cameraTargetZ - camera.position.z) * transitionEase;
+      camera.lookAt(0, 0, 0);
+      updateLabels();
+      renderer.render(scene, camera);
       frameId = window.requestAnimationFrame(animate);
+    };
+
+    const onContextLost = () => {
+      contextLost = true;
+      if (frameId) window.cancelAnimationFrame(frameId);
+      frameId = 0;
+      setWebglUnavailable(true);
     };
 
     const onVisibilityChange = () => {
       if (document.hidden && frameId) {
         window.cancelAnimationFrame(frameId);
         frameId = 0;
-      } else if (!document.hidden && !frameId) {
+      } else if (!document.hidden && !frameId && !contextLost) {
         frameId = window.requestAnimationFrame(animate);
       }
     };
@@ -1099,6 +1102,7 @@ export default function WorldExperience({ onExit, projects, skills }) {
     renderer.domElement.addEventListener("pointerup", onPointerUp);
     renderer.domElement.addEventListener("pointercancel", onPointerCancel);
     renderer.domElement.addEventListener("wheel", onWheel, { passive: false });
+    renderer.domElement.addEventListener("webglcontextlost", onContextLost);
     document.addEventListener("visibilitychange", onVisibilityChange);
     resize();
     frameId = window.requestAnimationFrame(animate);
@@ -1113,16 +1117,29 @@ export default function WorldExperience({ onExit, projects, skills }) {
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
       renderer.domElement.removeEventListener("pointercancel", onPointerCancel);
       renderer.domElement.removeEventListener("wheel", onWheel);
+      renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
       if (frameId) window.cancelAnimationFrame(frameId);
+      const disposedMaterials = new Set();
+      const disposedTextures = new Set();
+      const disposeMaterial = (material) => {
+        if (!material || disposedMaterials.has(material)) return;
+        disposedMaterials.add(material);
+        Object.values(material).forEach((value) => {
+          if (value?.isTexture && !disposedTextures.has(value)) {
+            disposedTextures.add(value);
+            value.dispose();
+          }
+        });
+        material.dispose();
+      };
       scene.traverse((object) => {
         if (object.geometry) object.geometry.dispose();
         if (Array.isArray(object.material)) {
-          object.material.forEach((material) => material.dispose());
+          object.material.forEach(disposeMaterial);
         } else {
-          object.material?.dispose();
+          disposeMaterial(object.material);
         }
       });
-      nebulaTexture.dispose();
       renderer.dispose();
       renderer.domElement.remove();
     };
@@ -1131,7 +1148,13 @@ export default function WorldExperience({ onExit, projects, skills }) {
   const contentSection = sectors.find((sector) => sector.id === displayedSection);
   const textIsDeparting = selectedSection !== displayedSection;
   const world = (
-    <div className="world-overlay" role="dialog" aria-modal="true" aria-labelledby="world-title">
+    <div
+      className={`world-overlay${isExiting ? " is-exiting" : ""}`}
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="world-title"
+    >
       <div className="world-scene-host" ref={hostRef} />
       <div className="world-vignette" aria-hidden="true" />
       <div className="world-star-dust" aria-hidden="true" />
@@ -1144,7 +1167,7 @@ export default function WorldExperience({ onExit, projects, skills }) {
         <button
           className="world-exit"
           type="button"
-          onClick={onExit}
+          onClick={requestExit}
           ref={exitButtonRef}
         >
           <span aria-hidden="true">×</span>
@@ -1153,7 +1176,11 @@ export default function WorldExperience({ onExit, projects, skills }) {
         </button>
       </header>
 
-      <section className="world-content-panel" aria-label={`${contentSection.label} portfolio section`}>
+      <section
+        className={`world-content-panel world-content-panel--${displayedSection}`}
+        style={{ "--sector-accent": contentSection.color }}
+        aria-label={`${contentSection.label} portfolio section`}
+      >
         <div className={`world-content-stage${textIsDeparting ? " is-departing" : ""}`}>
         <div className="world-content-heading" key={`heading-${displayedSection}`}>
           <div className="world-content-heading-meta">
@@ -1163,7 +1190,7 @@ export default function WorldExperience({ onExit, projects, skills }) {
             </span>
           </div>
           <p className="world-content-section-label">{contentSection.label}</p>
-          <h1 id="world-title" aria-label={contentSection.title}>
+          <h1 id="world-title" aria-label={contentSection.title} aria-live="polite" aria-atomic="true">
             {contentSection.title.split(/\s+/).map((word, index) => (
               <span
                 className="world-title-word"
@@ -1229,7 +1256,7 @@ export default function WorldExperience({ onExit, projects, skills }) {
         <div className="world-webgl-error" role="alert">
           <strong>This browser could not start the 3D world.</strong>
           <span>Enable WebGL or use a modern browser, then try again.</span>
-          <button type="button" onClick={onExit}>Return to portfolio</button>
+          <button type="button" onClick={requestExit}>Return to portfolio</button>
         </div>
       ) : null}
       <p className="world-worldmark">A DIGITAL UNIVERSE BY CHOTAX <span>·</span> BUILT TO BE EXPLORED</p>
