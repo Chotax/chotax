@@ -14,6 +14,33 @@
 .world-overlay {
   isolation: isolate;
   animation: world-arrive 0.8s cubic-bezier(0.18, 0.75, 0.25, 1) both;
+  --sector-atmosphere: #78d8ff;
+}
+
+.world-overlay[data-sector="about"] { --sector-atmosphere: #b69aff; }
+.world-overlay[data-sector="experience"] { --sector-atmosphere: #75e3c2; }
+.world-overlay[data-sector="services"] { --sector-atmosphere: #ffc978; }
+.world-overlay[data-sector="skills"] { --sector-atmosphere: #ff91c8; }
+.world-overlay[data-sector="projects"] { --sector-atmosphere: #91aaff; }
+.world-overlay[data-sector="contact"] { --sector-atmosphere: #d1e87c; }
+
+.world-overlay::before {
+  position: absolute;
+  z-index: -1;
+  top: 10%;
+  right: 8%;
+  width: 34vw;
+  max-width: 520px;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--sector-atmosphere) 14%, transparent);
+  border-radius: 50%;
+  content: "";
+  opacity: 0.7;
+  box-shadow:
+    0 0 0 34px color-mix(in srgb, var(--sector-atmosphere) 2.5%, transparent),
+    0 0 0 86px color-mix(in srgb, var(--sector-atmosphere) 1.8%, transparent);
+  pointer-events: none;
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
 }
 
 .world-overlay.is-exiting {

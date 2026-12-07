@@ -204,6 +204,9 @@ function App() {
     const updateScrollState = () => {
       const nextState = window.scrollY > 24;
       setIsScrolled((currentState) => currentState === nextState ? currentState : nextState);
+      const pageHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = pageHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / pageHeight)) : 0;
+      document.documentElement.style.setProperty("--scroll-progress", String(progress));
     };
 
     updateScrollState();
@@ -351,6 +354,9 @@ function App() {
 
   return (
     <>
+    <div className="scroll-progress" aria-hidden="true">
+      <span />
+    </div>
     <main inert={worldOpen || undefined}>
       <a className="skip-link" href="#home">Skip to main content</a>
       <header
@@ -475,6 +481,7 @@ function App() {
         </div>
 
         <div className="hero-visual">
+          <span className="hero-visual-index" aria-hidden="true">BUILD / 01—07 / EXPLORE</span>
           <div className="hero-orbit hero-orbit-one" aria-hidden="true" />
           <div className="hero-orbit hero-orbit-two" aria-hidden="true" />
           <div

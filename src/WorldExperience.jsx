@@ -1106,6 +1106,15 @@ export default function WorldExperience({ onExit, projects, returnFocusRef, skil
       setWebglUnavailable(true);
     };
 
+    const onContextRestored = (event) => {
+      event.preventDefault();
+      contextLost = false;
+      setWebglUnavailable(false);
+      if (!document.hidden && !frameId) {
+        frameId = window.requestAnimationFrame(animate);
+      }
+    };
+
     const onVisibilityChange = () => {
       if (document.hidden && frameId) {
         window.cancelAnimationFrame(frameId);
@@ -1124,6 +1133,7 @@ export default function WorldExperience({ onExit, projects, returnFocusRef, skil
     renderer.domElement.addEventListener("pointercancel", onPointerCancel);
     renderer.domElement.addEventListener("wheel", onWheel, { passive: false });
     renderer.domElement.addEventListener("webglcontextlost", onContextLost);
+    renderer.domElement.addEventListener("webglcontextrestored", onContextRestored);
     document.addEventListener("visibilitychange", onVisibilityChange);
     resize();
     frameId = window.requestAnimationFrame(animate);
@@ -1139,6 +1149,7 @@ export default function WorldExperience({ onExit, projects, returnFocusRef, skil
       renderer.domElement.removeEventListener("pointercancel", onPointerCancel);
       renderer.domElement.removeEventListener("wheel", onWheel);
       renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
+      renderer.domElement.removeEventListener("webglcontextrestored", onContextRestored);
       if (frameId) window.cancelAnimationFrame(frameId);
       const disposedMaterials = new Set();
       const disposedTextures = new Set();
@@ -1171,6 +1182,7 @@ export default function WorldExperience({ onExit, projects, returnFocusRef, skil
   const world = (
     <div
       className={`world-overlay${isExiting ? " is-exiting" : ""}`}
+      data-sector={displayedSection}
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
